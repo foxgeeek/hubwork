@@ -305,7 +305,7 @@
       <button type="button" id="tabChrome">Perfis</button>
     </div>
     <nav aria-label="Sections">
-      <p class="nav-label">Sections</p>
+      <p class="nav-label">Seções</p>
       <div class="nav" id="nav"></div>
     </nav>
     <div class="side-foot">
@@ -578,9 +578,9 @@ function renderProfiles(){
   }
   CHROME_PROFILES.forEach(function(pr,i){
     var id='perfil-'+i;
-    nav+='<a data-profile="'+esc(pr.name)+'" href="#'+id+'"><span class="dot"></span>'+esc(pr.name)+'<span class="count">'+esc(pr.dir)+'</span></a>';
-    html+='<section id="'+id+'"><div class="sec-head"><h2>'+esc(pr.name)+'</h2><span>'+esc(pr.email||pr.dir)+'</span></div>';
-    html+='<div class="card"><div class="card-top"><div class="initials" aria-hidden="true">'+(pr.icon?'<img src="'+pr.icon+'" alt="">':esc(initials(pr.name)))+'</div><div><h3>'+esc(pr.name)+'</h3><div class="tag">Perfil do Chrome · '+esc(pr.dir)+'</div></div></div>';
+    nav+='<a data-profile="'+esc(pr.name)+'" href="#'+id+'"><span class="dot"></span>'+esc(pr.name)+'<span class="count">'+esc(String(pr.dir).replace(/^Profile /,'Perfil '))+'</span></a>';
+    html+='<section id="'+id+'"><div class="sec-head"><h2>'+esc(pr.name)+'</h2><span>'+esc(pr.email||String(pr.dir).replace(/^Profile /,'Perfil '))+'</span></div>';
+    html+='<div class="card"><div class="card-top"><div class="initials" aria-hidden="true">'+(pr.icon?'<img src="'+pr.icon+'" alt="">':esc(initials(pr.name)))+'</div><div><h3>'+esc(pr.name)+'</h3><div class="tag">Perfil do Chrome · '+esc(String(pr.dir).replace(/^Profile /,'Perfil '))+'</div></div></div>';
     html+='<p class="desc">Abre no Chrome já logado neste perfil.</p><div class="site-grid">';
     html+='<a class="btn primary" href="'+chromeHref(pr.dir,'about:blank')+'"><span class="ic"><img src="https://www.google.com/chrome/static/images/chrome-logo.svg" alt="" style="width:18px;height:18px"></span>Abrir Chrome</a>';
     CHROME_SITES.forEach(function(site){
@@ -1205,6 +1205,15 @@ document.addEventListener('click',function(e){
       el.classList.toggle('pinned',on);
       var b=el.querySelector(':scope > .pin-btn'); if(b)b.classList.toggle('on',on);
     });
+    var pinNav=document.getElementById('nav');
+    if(pinNav){
+      var pinNavLinks=Array.prototype.slice.call(pinNav.children);
+      pinNavLinks.sort(function(a,b){
+        var pa=pins['perfil:'+(a.getAttribute('data-profile')||'')] ? 0:1;
+        var pb=pins['perfil:'+(b.getAttribute('data-profile')||'')] ? 0:1;
+        return pa-pb;
+      }).forEach(function(el){el.classList.toggle('pinned-nav',!!pins['perfil:'+(el.getAttribute('data-profile')||'')]);pinNav.appendChild(el)});
+    }
     document.querySelectorAll('.grid,.apps-grid,#profiles').forEach(function(grid){
       var items=Array.prototype.slice.call(grid.children);
       items.sort(function(a,b){
