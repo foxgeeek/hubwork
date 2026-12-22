@@ -1,5 +1,13 @@
 # HubWork
 
+![macOS](https://img.shields.io/badge/macOS-app%20nativo-000000?logo=apple)
+![Swift](https://img.shields.io/badge/Swift-WebKit-F05138?logo=swift)
+![IA](https://img.shields.io/badge/configur%C3%A1vel%20por-IA-eb7a3c)
+![Windows e Linux](https://img.shields.io/badge/Windows%20%7C%20Linux-adapt%C3%A1vel-2563eb)
+![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-22c55e)
+
+`macos` · `swift` · `produtividade` · `central-de-trabalho` · `open-source` · `ia` · `claude` · `chatgpt` · `muse` · `windows` · `linux`
+
 Sua central de trabalho montada pela sua IA: projetos, apps, perfis do Chrome, servidores localhost, notificações e resumo do dia num app desktop nativo. Nasceu no macOS (Swift + WebKit) e pode ser adaptada para Windows e Linux.
 
 ![HubWork em uso](docs/screenshots/hubwork-tour.gif)
