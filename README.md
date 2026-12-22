@@ -72,3 +72,12 @@ MIT
 ### Permissão que não cai ao recompilar
 
 Crie uma vez no Acesso às Chaves um certificado autoassinado de Assinatura de Código chamado `HubWork Local`. A recompilação assina com ele e o Acesso Total ao Disco continua valendo.
+
+## Notificações e assinatura fixa (macOS)
+
+- O sino lê as notificações recentes dos apps de IA e do Google Chat direto do banco local do macOS. Isso exige **Acesso Total ao Disco** para o app (Ajustes do Sistema → Privacidade e Segurança → Acesso Total ao Disco).
+- Recompilar com assinatura ad-hoc muda a identidade do app e o macOS derruba essa permissão. Para evitar, crie um certificado autoassinado de **Assinatura de Código** chamado `HubWork Local` no Acesso às Chaves (Assistente de Certificado → Criar um Certificado → Raiz autoassinada → Assinatura de Código). O botão Recompilar assina com ele automaticamente, com fallback ad-hoc.
+- Se importar um `.p12` gerado fora do Mac, ele precisa estar no formato legado (`openssl pkcs12 -export -legacy`), senão o macOS importa só o certificado, sem a chave privada, e o `codesign` responde `no identity found`. Com a chave importada, marque o certificado como **Sempre confiar** para Assinatura de Código; sem isso o erro é `this identity cannot be used for signing code`.
+- Depois da primeira compilação assinada, remova e readicione o app no Acesso Total ao Disco uma única vez. Daí em diante, recompilar mantém a permissão.
+- O contador do sino atualiza a cada 15 segundos com uma leitura leve, sem recarregar a tela e sem piscar. A lista mostra ícone, app, horário, título e corpo de cada notificação, filtrando IDs internos que alguns apps gravam no corpo.
+- No modal de notificações dá para marcar uma a uma como lida (check no canto), limpar tudo ou mostrar as lidas de volta. Essas marcações ficam salvas no app e não apagam nada no macOS.
