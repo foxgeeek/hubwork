@@ -573,7 +573,7 @@ function renderProfiles(){
   }
   CHROME_PROFILES.forEach(function(pr,i){
     var id='perfil-'+i;
-    nav+='<a href="#'+id+'"><span class="dot"></span>'+esc(pr.name)+'<span class="count">'+esc(pr.dir)+'</span></a>';
+    nav+='<a data-profile="'+esc(pr.name)+'" href="#'+id+'"><span class="dot"></span>'+esc(pr.name)+'<span class="count">'+esc(pr.dir)+'</span></a>';
     html+='<section id="'+id+'"><div class="sec-head"><h2>'+esc(pr.name)+'</h2><span>'+esc(pr.email||pr.dir)+'</span></div>';
     html+='<div class="card"><div class="card-top"><div class="initials" aria-hidden="true">'+(pr.icon?'<img src="'+pr.icon+'" alt="">':esc(initials(pr.name)))+'</div><div><h3>'+esc(pr.name)+'</h3><div class="tag">Perfil do Chrome · '+esc(pr.dir)+'</div></div></div>';
     html+='<p class="desc">Abre no Chrome já logado neste perfil.</p><div class="site-grid">';
