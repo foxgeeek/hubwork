@@ -466,6 +466,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSWind
             try? task.run()
             return
         }
+        if scheme == "painel-notif-refresh" {
+            let dummy = "var NOTIF_COUNTS = /*NOTIF_COUNTS*/{}; var NOTIF_LIST=/*NOTIF_LIST*/[]; var LOCAL_SERVERS=/*LOCAL_SERVERS*/[]; var DAY_SUMMARY=/*DAY_SUMMARY*/{};"
+            let filled = injectNotifications(into: dummy)
+            webView.evaluateJavaScript(filled + ";if(window.renderNotifications)window.renderNotifications(NOTIF_LIST);", completionHandler: nil)
+            return
+        }
         if scheme == "painel-refresh" {
             if let resourcePath = Bundle.main.resourcePath {
                 let index = URL(fileURLWithPath: resourcePath).appendingPathComponent("painel.html")
