@@ -517,7 +517,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSWind
                 decisionHandler(.allow)
                 return
             }
-            if ["file", "vscode", "cursor", "obsidian", "http", "https", "orca-panel", "painel-update", "painel-rebuild", "painel-app", "painel-chrome", "painel-workspace", "painel-dev", "painel-local-stop", "painel-local-refresh", "painel-settings", "painel-icon-dir"].contains(scheme) {
+            if ["file", "vscode", "cursor", "obsidian", "http", "https", "orca-panel", "painel-update", "painel-rebuild", "painel-app", "painel-chrome", "painel-workspace", "painel-dev", "painel-local-stop", "painel-local-refresh", "painel-settings", "painel-icon-dir", "painel-refresh", "painel-notif-refresh"].contains(scheme) {
                 handlePanelURL(url)
                 decisionHandler(.cancel)
                 return
