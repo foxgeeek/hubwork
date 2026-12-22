@@ -1,11 +1,21 @@
 {
+  "user": { "name": "Seu nome", "city": "Sua cidade", "latitude": 0, "longitude": 0 },
+  "folders": { "projects": "~/projetos", "work": "~/trabalho", "docs": "~/Documents" },
   "sections": [
-    {
-      "id": "foco",
-      "title": "Em foco",
-      "items": [
-        { "name": "Meu projeto", "tag": "Exemplo", "desc": "Descrição curta.", "path": "~/projetos/meu-projeto", "site": "https://example.com" }
-      ]
-    }
-  ]
+    { "id": "foco", "title": "Em foco", "items": [
+      { "name": "Meu projeto", "tag": "Web", "desc": "Descrição curta.", "path": "~/projetos/meu-projeto", "site": "https://example.com" }
+    ]}
+  ],
+  "aiApps": [
+    { "name": "Claude", "app": "Claude", "domain": "claude.ai", "desc": "Assistente da Anthropic.", "fallback": "https://claude.ai/download" },
+    { "name": "ChatGPT", "app": "ChatGPT", "domain": "chatgpt.com", "desc": "Assistente da OpenAI.", "fallback": "https://openai.com/chatgpt/download/" },
+    { "name": "Muse", "app": "Muse", "domain": "muse.ai", "desc": "Teu agente pessoal.", "fallback": "https://muse.ai" },
+    { "name": "Orca", "app": "Orca", "domain": "orca.dev", "desc": "Workspaces com agentes.", "fallback": "https://orca.dev" }
+  ],
+  "dailyApps": [
+    { "name": "Google Chrome", "app": "Google Chrome", "domain": "google.com", "desc": "Navegador e perfis." },
+    { "name": "VS Code", "app": "Visual Studio Code", "domain": "code.visualstudio.com", "desc": "Editor de código." },
+    { "name": "Obsidian", "app": "Obsidian", "domain": "obsidian.md", "desc": "Notas em Markdown." }
+  ],
+  "settings": { "notifications": true, "autoUpdate": true, "logs": true, "touchId": true }
 }

@@ -20,3 +20,11 @@ Você está montando o HubWork, um app desktop nativo para macOS (Swift + WebKit
 - Não suba dados pessoais do usuário para repositório público.
 - Não recrie o app do zero para corrigir detalhe; ajuste o trecho necessário.
 - Mantenha o visual escuro com laranja, ícones reais e cards sem aperto.
+
+## Configuração 100% por IA
+
+O usuário não precisa editar código. A IA deve:
+1. Criar `config.json` a partir de `config.example.json` com os dados confirmados pelo usuário.
+2. Aplicar o `config.json` no `painel.html` (SECTIONS, AI_APPS, DAILY_APPS, cidade e pastas).
+3. Compilar, abrir, testar e corrigir até funcionar, sem pedir para o usuário programar.
+4. Só pedir ação manual quando for permissão do macOS, Touch ID ou login em conta.

@@ -22,6 +22,14 @@ Sua central de trabalho no macOS: projetos, apps, perfis do Chrome, servidores l
 
 Baixe o repo e peça para sua IA seguir o [AGENTS.md](AGENTS.md): ela pergunta suas pastas/apps, preenche os dados e compila o app.
 
+## Prompt pronto
+
+Cole na sua IA (Claude, Muse ou ChatGPT):
+
+```text
+Baixe https://github.com/foxgeeek/hubwork, leia o AGENTS.md e monte meu HubWork 100% configurado. Pergunte minhas pastas, projetos, apps e cidade, preencha o config.json, compile o app no meu Mac, teste tudo e ajuste até funcionar. Não me peça para programar.
+```
+
 ## Como usar
 
 1. Edite os projetos de exemplo em `painel.html` (array `SECTIONS`) com suas pastas.
