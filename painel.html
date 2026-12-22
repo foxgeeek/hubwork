@@ -1240,7 +1240,7 @@ document.addEventListener('click',function(e){
     apply();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',decorate); else decorate();
-  setTimeout(decorate,300);
+  setTimeout(decorate,300); setInterval(decorate,600);
 })();
 </script>
 </body>
