@@ -883,6 +883,7 @@ document.addEventListener('click',function(e){
     }).join(''):'<div class="notif-item"><strong>Nenhuma notificação recente</strong><p>Quando um app de IA avisar, aparece aqui.</p></div>';
     var modal=document.getElementById('notificationsModal');
     document.getElementById('openNotifications').addEventListener('click',function(){modal.classList.add('open');});
+    document.getElementById('refreshNotifications').addEventListener('click',function(){location.reload();});
     document.getElementById('closeNotifications').addEventListener('click',function(){modal.classList.remove('open');});
     list.addEventListener('click',function(e){var btn=e.target.closest('.mark-read');if(!btn)return;var rs={};try{rs=JSON.parse(localStorage.getItem('painel-notif-read')||'{}');}catch(err){}rs[btn.getAttribute('data-key')]=1;localStorage.setItem('painel-notif-read',JSON.stringify(rs));btn.closest('.notif-item').remove();var left=list.querySelectorAll('.notif-item').length;if(left){badge.textContent=left;}else{badge.style.display='none';list.innerHTML='<div class="notif-item"><strong>Nenhuma notificação recente</strong><p>Quando um app de IA avisar, aparece aqui.</p></div>';}});
     document.getElementById('clearNotifications').addEventListener('click',function(){localStorage.setItem('painel-notif-cleared',String(Date.now()/1000-978307200));list.innerHTML='<div class="notif-item"><strong>Nenhuma notificação recente</strong><p>Quando um app de IA avisar, aparece aqui.</p></div>';badge.style.display='none';});
@@ -1176,7 +1177,7 @@ document.addEventListener('click',function(e){
   </div>
 <div class="settings-backdrop" id="notificationsModal" role="dialog" aria-modal="true">
     <div class="settings-card" style="width:min(560px,100%)">
-      <h3>Notificações</h3>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><h3 style="margin:0">Notificações</h3><button class="btn" id="refreshNotifications" type="button" title="Atualizar" aria-label="Atualizar notificações" style="width:36px;height:36px;padding:0;display:grid;place-items:center;border-radius:11px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button></div>
       <p>Recentes dos apps de IA e do Google Chat neste Mac.</p>
       <div class="notif-list" id="notifList"></div>
       <div class="settings-actions"><button class="btn" id="clearNotifications" type="button">Limpar notificações</button><button class="btn" id="closeNotifications" type="button" style="background:#eb7a3c;color:#1c1c1f;border-color:#eb7a3c;font-weight:800">Fechar</button></div>
