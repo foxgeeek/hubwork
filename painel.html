@@ -865,7 +865,7 @@ document.addEventListener('click',function(e){
     var total=0;
     try{ var counts=typeof NOTIF_COUNTS!=='undefined'?NOTIF_COUNTS:{}; Object.keys(counts).forEach(function(k){total+=counts[k]||0;}); }catch(e){}
     var badge=document.getElementById('bellBadge');
-    if(total>0){badge.textContent=total;badge.style.display='grid';}
+    if(!total&&NOTIF_LIST.length)total=NOTIF_LIST.length; if(total>0){badge.textContent=total;badge.style.display='grid';}
     var list=document.getElementById('notifList');
     list.innerHTML=NOTIF_LIST.length?NOTIF_LIST.map(function(n){
       return '<div class="notif-item"><small>'+n.app+' · '+n.when+'</small><br><strong>'+n.title+'</strong>'+(n.body?'<p>'+n.body+'</p>':'')+'</div>';
