@@ -779,7 +779,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSWind
         let indexURL = URL(fileURLWithPath: resourcePath).appendingPathComponent("painel.html")
         guard var html = try? String(contentsOf: indexURL, encoding: .utf8) else { return }
         html = embedExistingIcons(in: html, home: FileManager.default.homeDirectoryForCurrentUser.path)
-        html = injectNotifications(into: injectChromeProfiles(into: html))
         let home = FileManager.default.homeDirectoryForCurrentUser.path
         var existing = Set<String>()
         if let regex = try? NSRegularExpression(pattern: "path:\"(~/[^\"]+)\"") {
@@ -825,7 +824,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSWind
             }
             try? html.write(to: indexURL, atomically: true, encoding: .utf8)
         }
-        webView.load(URLRequest(url: indexURL, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData))
+        let renderURL = URL(fileURLWithPath: resourcePath).appendingPathComponent("painel-render.html")
+        try? injectNotifications(into: injectChromeProfiles(into: html)).write(to: renderURL, atomically: true, encoding: .utf8)
+        webView.load(URLRequest(url: renderURL, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData))
     }
 
     func windowWillClose(_ notification: Notification) {
