@@ -93,7 +93,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSWind
                 let data = pipe.fileHandleForReading.readDataToEndOfFile(); task.waitUntilExit()
                 total = Int(String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "") ?? 0
             }
-            let js = "(function(){var badge=document.getElementById('bellBadge');if(badge){var total=" + String(total) + ";var read=0;try{read=Object.keys(JSON.parse(localStorage.getItem('painel-notif-read')||'{}')).length;}catch(e){}var cleared=parseFloat(localStorage.getItem('painel-notif-cleared')||'0');if(cleared)total=0;else total=Math.max(0,total-read);if(total>0){badge.textContent=total;badge.style.display='grid';}else{badge.style.display='none';}}})();"
+            let js = "(function(){var badge=document.getElementById('bellBadge');if(badge){var total=" + String(total) + ";var read=0;try{read=Object.keys(JSON.parse(localStorage.getItem('painel-notif-read')||'{}')).length;}catch(e){}total=Math.max(0,total-read);if(total>0){badge.textContent=total;badge.style.display='grid';}else{badge.style.display='none';}}})();"
             self.webView.evaluateJavaScript(js, completionHandler: nil)
         }
     }
