@@ -1,5 +1,5 @@
 {
-  "user": { "name": "Seu nome", "city": "Sua cidade", "latitude": 0, "longitude": 0 },
+  "user": { "name": "Seu nome", "city": "Sua cidade", "latitude": null, "longitude": null, "timezone": "auto" },
   "folders": { "projects": "~/projetos", "work": "~/trabalho", "docs": "~/Documents" },
   "sections": [
     { "id": "foco", "title": "Em foco", "items": [

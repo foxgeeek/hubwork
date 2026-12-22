@@ -6,6 +6,7 @@ Você está montando o HubWork, um app desktop nativo para macOS (Swift + WebKit
 
 1. Pergunte ao usuário: pastas de projetos, apps que ele usa, cidade para o clima e se quer Touch ID ao abrir.
 2. Edite `painel.html`:
+   - `USER`: nome, cidade, `latitude`/`longitude` da cidade (para o clima) e `timezone` (ex.: `America/Sao_Paulo`, ou `auto`). Sem coordenadas, o card de clima mostra "Configure sua cidade" — nunca deixe coordenadas de outra pessoa.
    - `SECTIONS`: projetos reais do usuário, com `name`, `tag`, `desc`, `path` usando `~/` e `site` quando houver.
    - `AI_APPS` e `DAILY_APPS`: apps que ele usa, com nome exato no Mac e domínio para o ícone.
    - Nunca invente projeto, pasta ou dado pessoal. Use só o que o usuário confirmar.
@@ -25,6 +26,6 @@ Você está montando o HubWork, um app desktop nativo para macOS (Swift + WebKit
 
 O usuário não precisa editar código. A IA deve:
 1. Criar `config.json` a partir de `config.example.json` com os dados confirmados pelo usuário.
-2. Aplicar o `config.json` no `painel.html` (SECTIONS, AI_APPS, DAILY_APPS, cidade e pastas).
+2. Aplicar o `config.json` no `painel.html` (USER com nome/cidade/coordenadas, SECTIONS, AI_APPS, DAILY_APPS e pastas).
 3. Compilar, abrir, testar e corrigir até funcionar, sem pedir para o usuário programar.
 4. Só pedir ação manual quando for permissão do macOS, Touch ID ou login em conta.

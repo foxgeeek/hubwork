@@ -44,7 +44,11 @@ O HubWork nasceu no macOS, mas a tela e o `config.json` são portáveis. Peça p
 
 ## Como usar
 
-1. Edite os projetos de exemplo em `painel.html` (array `SECTIONS`) com suas pastas.
+O caminho recomendado é o prompt pronto acima: sua IA preenche tudo e compila pra você, sem você programar.
+
+Se preferir montar na mão:
+
+1. Edite os projetos de exemplo em `painel.html` (array `SECTIONS`) com suas pastas, e o objeto `USER` com seu nome, cidade e coordenadas do clima.
 2. Compile o app:
 
 ```bash

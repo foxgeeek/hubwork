@@ -285,7 +285,7 @@
       </div>
       <div>
         <strong>Workspaces</strong>
-        <span>Mac do Léo</span>
+        <span id="macLabel">Meu Mac</span>
       </div>
     </div>
     <div class="tabs" role="tablist">
@@ -330,7 +330,7 @@
     </div>
     <div class="day-strip" id="dayStrip">
       <div class="day-card"><small>Próxima reunião</small><strong id="dayEvent">Carregando…</strong><span id="dayEventSub">Calendário do Mac</span></div>
-      <div class="day-card"><small>Sua cidade</small><strong id="dayWeather">Carregando…</strong><span id="dayWeatherSub">Clima agora</span></div>
+      <div class="day-card"><small id="dayCity">Sua cidade</small><strong id="dayWeather">Carregando…</strong><span id="dayWeatherSub">Clima agora</span></div>
       <div class="day-card"><small>Servidores</small><strong>Localhost</strong><span>Veja e pare pelo botão embaixo</span></div>
     </div>
 
@@ -353,6 +353,10 @@
 
 <script>
 var HOME = "~";
+
+/* Preenchido pela IA a partir do config.json (ver AGENTS.md).
+   latitude/longitude null = clima ainda não configurado. */
+var USER = { name:"", city:"Sua cidade", latitude:null, longitude:null, timezone:"auto" };
 
 var SECTIONS = [
   { id:"foco", title:"Em foco", items:[
@@ -854,9 +858,15 @@ document.addEventListener('click',function(e){
     modal.addEventListener('click',function(e){if(e.target===modal)modal.classList.remove('open');});
     if(DAY_SUMMARY.event){document.getElementById('dayEvent').textContent=DAY_SUMMARY.event;document.getElementById('dayEventSub').textContent=DAY_SUMMARY.eventSub||'';}
     else{document.getElementById('dayEvent').textContent='Nada próximo';document.getElementById('dayEventSub').textContent='Sem reunião nas próximas horas';}
+    if(USER.name){document.getElementById('macLabel').textContent='Mac de '+USER.name;}
+    if(USER.city){document.getElementById('dayCity').textContent=USER.city;}
     if(DAY_SUMMARY.weather){document.getElementById('dayWeather').textContent=DAY_SUMMARY.weather;document.getElementById('dayWeatherSub').textContent=DAY_SUMMARY.weatherSub||'';}
+    else if(USER.latitude==null||USER.longitude==null){
+      document.getElementById('dayWeather').textContent='Configure sua cidade';
+      document.getElementById('dayWeatherSub').textContent='Peça pra sua IA preencher o clima';
+    }
     else{
-      fetch('https://api.open-meteo.com/v1/forecast?latitude=-6.114&longitude=-38.206&current=temperature_2m,apparent_temperature,weather_code&timezone=America%2FFortaleza')
+      fetch('https://api.open-meteo.com/v1/forecast?latitude='+USER.latitude+'&longitude='+USER.longitude+'&current=temperature_2m,apparent_temperature,weather_code&timezone='+encodeURIComponent(USER.timezone||'auto'))
         .then(function(r){return r.json();}).then(function(d){
           var c=d.current;
           document.getElementById('dayWeather').textContent=Math.round(c.temperature_2m)+'°C agora';
