@@ -74,11 +74,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSWind
 
         if let resourcePath = Bundle.main.resourcePath {
             let index = URL(fileURLWithPath: resourcePath).appendingPathComponent("painel.html")
-            if panelSettings()["autoUpdate"] != false,
-               let current = try? String(contentsOf: index, encoding: .utf8) {
-                try? injectNotifications(into: injectChromeProfiles(into: current)).write(to: index, atomically: true, encoding: .utf8)
+            let render = URL(fileURLWithPath: resourcePath).appendingPathComponent("painel-render.html")
+            if let current = try? String(contentsOf: index, encoding: .utf8) {
+                try? injectNotifications(into: injectChromeProfiles(into: current)).write(to: render, atomically: true, encoding: .utf8)
             }
-            webView.loadFileURL(index, allowingReadAccessTo: URL(fileURLWithPath: resourcePath))
+            webView.loadFileURL(render, allowingReadAccessTo: URL(fileURLWithPath: resourcePath))
         }
     }
 
