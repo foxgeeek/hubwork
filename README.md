@@ -30,6 +30,10 @@ Cole na sua IA (Claude, Muse ou ChatGPT):
 Baixe https://github.com/foxgeeek/hubwork, leia o AGENTS.md e monte meu HubWork 100% configurado. Pergunte minhas pastas, projetos, apps e cidade, preencha o config.json, compile o app no meu Mac, teste tudo e ajuste até funcionar. Não me peça para programar.
 ```
 
+## Windows e Linux
+
+O HubWork nasceu no macOS, mas a tela e o `config.json` são portáveis. Peça para sua IA adaptar a casca nativa com Tauri ou Electron seguindo [docs/windows-linux.md](docs/windows-linux.md).
+
 ## Como usar
 
 1. Edite os projetos de exemplo em `painel.html` (array `SECTIONS`) com suas pastas.
