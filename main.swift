@@ -82,19 +82,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSWind
         }
         Timer.scheduledTimer(withTimeInterval: 15, repeats: true) { [weak self] _ in
             guard let self = self else { return }
-            let home = FileManager.default.homeDirectoryForCurrentUser.path
-            let db = home + "/Library/Group Containers/group.com.apple.usernoted/db2/db"
-            let task = Process()
-            task.executableURL = URL(fileURLWithPath: "/usr/bin/sqlite3")
-            task.arguments = ["-readonly", db, "SELECT COUNT(*) FROM record JOIN app ON record.app_id = app.app_id WHERE lower(app.identifier) LIKE '%claude%' OR lower(app.identifier) LIKE '%anthropic%' OR lower(app.identifier) LIKE '%chatgpt%' OR lower(app.identifier) LIKE '%openai%' OR lower(app.identifier) LIKE '%muse%' OR lower(app.identifier) LIKE '%endo%' OR lower(app.identifier) LIKE '%orca%' OR lower(app.identifier) LIKE '%google.chat%' OR lower(app.identifier) LIKE '%chat.google%';"]
-            let pipe = Pipe(); task.standardOutput = pipe; task.standardError = Pipe()
-            var total = 0
-            if (try? task.run()) != nil {
-                let data = pipe.fileHandleForReading.readDataToEndOfFile(); task.waitUntilExit()
-                total = Int(String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "") ?? 0
-            }
-            let js = "(function(){var badge=document.getElementById('bellBadge');if(badge){var total=" + String(total) + ";var read=0;try{read=Object.keys(JSON.parse(localStorage.getItem('painel-notif-read')||'{}')).length;}catch(e){}total=Math.max(0,total-read);if(total>0){badge.textContent=total;badge.style.display='grid';}else{badge.style.display='none';}}})();"
-            self.webView.evaluateJavaScript(js, completionHandler: nil)
+            let dummy = "var NOTIF_COUNTS = /*NOTIF_COUNTS*/{}; var NOTIF_LIST=/*NOTIF_LIST*/[]; var LOCAL_SERVERS=/*LOCAL_SERVERS*/[]; var DAY_SUMMARY=/*DAY_SUMMARY*/{};"
+            let filled = self.injectNotifications(into: dummy)
+            self.webView.evaluateJavaScript(filled + ";if(window.renderNotifications)window.renderNotifications(NOTIF_LIST);", completionHandler: nil)
         }
     }
 
