@@ -78,7 +78,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSWind
             if let current = try? String(contentsOf: index, encoding: .utf8) {
                 try? injectNotifications(into: injectChromeProfiles(into: current)).write(to: render, atomically: true, encoding: .utf8)
             }
-            webView.loadFileURL(render, allowingReadAccessTo: URL(fileURLWithPath: resourcePath))
+            webView.load(URLRequest(url: render, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData))
         }
         Timer.scheduledTimer(withTimeInterval: 15, repeats: true) { [weak self] _ in
             guard let self = self else { return }
@@ -825,7 +825,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSWind
             }
             try? html.write(to: indexURL, atomically: true, encoding: .utf8)
         }
-        webView.loadFileURL(indexURL, allowingReadAccessTo: URL(fileURLWithPath: resourcePath))
+        webView.load(URLRequest(url: indexURL, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData))
     }
 
     func windowWillClose(_ notification: Notification) {
