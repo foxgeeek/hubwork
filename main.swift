@@ -590,7 +590,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSWind
         var notifList: [[String: String]] = []
         let listTask = Process()
         listTask.executableURL = URL(fileURLWithPath: "/usr/bin/sqlite3")
-        listTask.arguments = ["-readonly", db, "SELECT app.identifier, record.data FROM record JOIN app ON record.app_id = app.app_id ORDER BY record.delivered_date DESC LIMIT 60;"]
+        listTask.arguments = ["-readonly", db, "SELECT app.identifier, hex(record.data) FROM record JOIN app ON record.app_id = app.app_id ORDER BY record.delivered_date DESC LIMIT 60;"]
         let listPipe = Pipe()
         listTask.standardOutput = listPipe
         listTask.standardError = Pipe()
@@ -604,14 +604,30 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSWind
                 guard parts.count == 2 else { continue }
                 let identifier = parts[0].lowercased()
                 guard let appName = mapping.first(where: { identifier.contains($0.key) })?.value else { continue }
-                let blob = String(parts[1])
-                func field(_ key: String) -> String {
-                    guard let range = blob.range(of: key) else { return "" }
-                    let rest = blob[range.upperBound...].prefix(160)
-                    return String(rest).trimmingCharacters(in: CharacterSet(charactersIn: " \"':,{}"))
+                let hex = String(parts[1]).trimmingCharacters(in: .whitespaces)
+                var bytes: [UInt8] = []
+                var idx = hex.startIndex
+                while idx < hex.endIndex {
+                    let next = hex.index(idx, offsetBy: 2, limitedBy: hex.endIndex) ?? hex.endIndex
+                    if let b = UInt8(hex[idx..<next], radix: 16) { bytes.append(b) }
+                    idx = next
                 }
-                let title = field("titl")
-                notifList.append(["app": appName, "when": "recente", "title": title.isEmpty ? "Notificação" : title, "body": field("body")])
+                var title = ""; var body = ""
+                if let plist = try? PropertyListSerialization.propertyList(from: Data(bytes), options: [], format: nil) {
+                    func walk(_ value: Any, key: String) {
+                        if let dict = value as? [String: Any] {
+                            for (k, v) in dict { walk(v, key: k.lowercased()) }
+                        } else if let arr = value as? [Any] {
+                            for v in arr { walk(v, key: key) }
+                        } else if let str = value as? String, str.count > 2 {
+                            if key.contains("titl") && title.isEmpty { title = str }
+                            else if (key.contains("body") || key.contains("subt") || key.contains("text")) && body.isEmpty { body = str }
+                            else if body.isEmpty && str.count > 12 && !str.contains("com.") { body = str }
+                        }
+                    }
+                    walk(plist, key: "")
+                }
+                notifList.append(["app": appName, "when": "recente", "title": title.isEmpty ? appName : title, "body": body])
                 if notifList.count >= 20 { break }
             }
         }
