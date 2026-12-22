@@ -68,3 +68,7 @@ open ~/Desktop/HubWork.app
 ## Licença
 
 MIT
+
+### Permissão que não cai ao recompilar
+
+Crie uma vez no Acesso às Chaves um certificado autoassinado de Assinatura de Código chamado `HubWork Local`. A recompilação assina com ele e o Acesso Total ao Disco continua valendo.

@@ -80,6 +80,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSWind
             }
             webView.loadFileURL(render, allowingReadAccessTo: URL(fileURLWithPath: resourcePath))
         }
+        Timer.scheduledTimer(withTimeInterval: 15, repeats: true) { [weak self] _ in
+            guard let self = self else { return }
+            let dummy = "var NOTIF_COUNTS = /*NOTIF_COUNTS*/{}; var NOTIF_LIST=/*NOTIF_LIST*/[];"
+            let filled = self.injectNotifications(into: dummy)
+            let js = filled + ";(function(){var total=0;Object.keys(NOTIF_COUNTS).forEach(function(k){total+=NOTIF_COUNTS[k]||0;});var badge=document.getElementById('bellBadge');if(badge){if(total>0){badge.textContent=total;badge.style.display='grid';}else{badge.style.display='none';}}})();"
+            self.webView.evaluateJavaScript(js, completionHandler: nil)
+        }
     }
 
 
@@ -442,7 +449,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSWind
             let task = Process()
             task.executableURL = URL(fileURLWithPath: "/bin/zsh")
             task.arguments = ["-lc",
-                "mkdir -p \"$HOME/Documents/HubWork/Logs\"; swiftc -O \"$1/Contents/Resources/main.swift\" -o /tmp/HubWork.new > \"$HOME/Documents/HubWork/Logs/painel-rebuild.log\" 2>&1 && mv /tmp/HubWork.new \"$1/Contents/MacOS/HubWork\" && chmod +x \"$1/Contents/MacOS/HubWork\" && xattr -cr \"$1\" && codesign --force --deep --sign - --identifier com.hubwork.app \"$1\" >/dev/null 2>&1; nohup /bin/zsh -lc 'sleep 2; open \"$1\"' painel-reopen \"$1\" >/dev/null 2>&1 &",
+                "mkdir -p \"$HOME/Documents/HubWork/Logs\"; swiftc -O \"$1/Contents/Resources/main.swift\" -o /tmp/HubWork.new > \"$HOME/Documents/HubWork/Logs/painel-rebuild.log\" 2>&1 && mv /tmp/HubWork.new \"$1/Contents/MacOS/HubWork\" && chmod +x \"$1/Contents/MacOS/HubWork\" && xattr -cr \"$1\" && codesign --force --deep --sign \"HubWork Local\" --identifier com.hubwork.app \"$1\" >/dev/null 2>&1 || codesign --force --deep --sign - --identifier com.hubwork.app \"$1\" >/dev/null 2>&1; nohup /bin/zsh -lc 'sleep 2; open \"$1\"' painel-reopen \"$1\" >/dev/null 2>&1 &",
                 "painel-rebuild", appPath]
             task.terminationHandler = { _ in
                 DispatchQueue.main.async { NSApp.terminate(nil) }
@@ -600,8 +607,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSWind
             let text = String(data: raw, encoding: .utf8) ?? ""
             let mapping = ["claude": "Claude", "chatgpt": "ChatGPT", "openai": "ChatGPT", "muse": "Muse", "endo": "Muse", "anthropic": "Claude", "orca": "Orca", "google.chat": "Google Chat", "chat.google": "Google Chat", "mdpkiolbdkhdjpekfbkbmhigcaggjagi": "Google Chat"]
             for line in text.split(separator: "\n") {
-                let parts = line.split(separator: "|", maxSplits: 1)
-                guard parts.count == 2 else { continue }
+                let parts = line.split(separator: "|", maxSplits: 2)
+                guard parts.count == 3 else { continue }
                 let identifier = parts[0].lowercased()
                 guard let appName = mapping.first(where: { identifier.contains($0.key) })?.value else { continue }
                 let hex = String(parts[1]).trimmingCharacters(in: .whitespaces)
