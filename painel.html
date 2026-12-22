@@ -884,7 +884,8 @@ document.addEventListener('click',function(e){
     }).join(''):'<div class="notif-item"><strong>Nenhuma notificação recente</strong><p>Quando um app de IA avisar, aparece aqui.</p></div>';
     var modal=document.getElementById('notificationsModal');
     document.getElementById('openNotifications').addEventListener('click',function(){modal.classList.add('open');});
-    document.getElementById('refreshNotifications').addEventListener('click',function(){this.style.transform='rotate(360deg)';if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.panel){window.webkit.messageHandlers.panel.postMessage('painel-refresh://now');}else{location.reload();}});
+    if(sessionStorage.getItem('painel-notif-open')){sessionStorage.removeItem('painel-notif-open');modal.classList.add('open');}
+    document.getElementById('refreshNotifications').addEventListener('click',function(){sessionStorage.setItem('painel-notif-open','1');this.style.transform='rotate(360deg)';if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.panel){window.webkit.messageHandlers.panel.postMessage('painel-refresh://now');}else{location.reload();}});
     document.getElementById('closeNotifications').addEventListener('click',function(){modal.classList.remove('open');});
     list.addEventListener('click',function(e){var btn=e.target.closest('.mark-read');if(!btn)return;var rs={};try{rs=JSON.parse(localStorage.getItem('painel-notif-read')||'{}');}catch(err){}rs[btn.getAttribute('data-key')]=1;localStorage.setItem('painel-notif-read',JSON.stringify(rs));btn.closest('.notif-item').remove();var left=list.querySelectorAll('.notif-item').length;if(left){badge.textContent=left;}else{badge.style.display='none';list.innerHTML='<div class="notif-item"><strong>Nenhuma notificação recente</strong><p>Quando um app de IA avisar, aparece aqui.</p></div>';}});
     document.getElementById('clearNotifications').addEventListener('click',function(){localStorage.setItem('painel-notif-cleared',String(Date.now()/1000-978307200));list.innerHTML='<div class="notif-item"><strong>Nenhuma notificação recente</strong><p>Quando um app de IA avisar, aparece aqui.</p></div>';badge.style.display='none';});
@@ -1193,7 +1194,7 @@ document.addEventListener('click',function(e){
       <p>O painel fecha, compila a versão nova e abre de novo sozinho. Leva alguns segundos.</p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px">
         <button class="btn" id="cancelRebuild" type="button">Agora não</button>
-        <button class="btn" id="confirmRebuild" type="button" style="background:#eb7a3c;color:#1c1c1f;border-color:#eb7a3c;font-weight:800">Recompilar</button>
+        <button class="btn" id="confirmRebuild" type="button" onclick="window.webkit.messageHandlers.panel.postMessage('painel-rebuild://run')" style="background:#eb7a3c;color:#1c1c1f;border-color:#eb7a3c;font-weight:800">Recompilar</button>
       </div>
     </div>
   </div>
