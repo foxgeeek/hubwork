@@ -297,6 +297,8 @@
   .mark-read svg{width:16px;height:16px}
   .notif-icon{width:28px;height:28px;border-radius:8px;float:left;margin:2px 10px 6px 0;background:rgba(255,255,255,.08);padding:3px;box-sizing:border-box}
   .settings-card .btn{min-height:0;padding:11px 14px;flex-direction:row}
+  @keyframes painel-spin{to{transform:rotate(360deg)}}
+  .spinning svg{animation:painel-spin .8s linear infinite}
 </style>
 </head>
 <body>
@@ -885,7 +887,7 @@ document.addEventListener('click',function(e){
     var modal=document.getElementById('notificationsModal');
     document.getElementById('openNotifications').addEventListener('click',function(){modal.classList.add('open');});
     if(sessionStorage.getItem('painel-notif-open')){sessionStorage.removeItem('painel-notif-open');modal.classList.add('open');}
-    document.getElementById('refreshNotifications').addEventListener('click',function(){sessionStorage.setItem('painel-notif-open','1');this.style.transform='rotate(360deg)';if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.panel){window.webkit.messageHandlers.panel.postMessage('painel-notif-refresh://now');}else{location.reload();}});
+    document.getElementById('refreshNotifications').addEventListener('click',function(){sessionStorage.setItem('painel-notif-open','1');this.classList.add('spinning');var btn=this;setTimeout(function(){btn.classList.remove('spinning');},1600);if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.panel){window.webkit.messageHandlers.panel.postMessage('painel-notif-refresh://now');}else{location.reload();}});
     document.getElementById('closeNotifications').addEventListener('click',function(){modal.classList.remove('open');});
     list.addEventListener('click',function(e){var btn=e.target.closest('.mark-read');if(!btn)return;var rs={};try{rs=JSON.parse(localStorage.getItem('painel-notif-read')||'{}');}catch(err){}rs[btn.getAttribute('data-key')]=1;localStorage.setItem('painel-notif-read',JSON.stringify(rs));btn.closest('.notif-item').remove();var left=list.querySelectorAll('.notif-item').length;if(left){badge.textContent=left;}else{badge.style.display='none';list.innerHTML='<div class="notif-item"><strong>Nenhuma notificação recente</strong><p>Quando um app de IA avisar, aparece aqui.</p></div>';}});
     document.getElementById('clearNotifications').addEventListener('click',function(){localStorage.setItem('painel-notif-cleared',String(Date.now()/1000-978307200));list.innerHTML='<div class="notif-item"><strong>Nenhuma notificação recente</strong><p>Quando um app de IA avisar, aparece aqui.</p></div>';badge.style.display='none';});
