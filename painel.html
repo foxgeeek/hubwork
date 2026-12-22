@@ -468,7 +468,7 @@ SECTIONS.forEach(function(sec){ sec.items.sort(function(a,b){return a.name.local
       '<div class="path"><span title="'+esc(full)+'">'+esc(it.path)+'</span>' +
         '<button class="copy" type="button" data-copy="'+esc(full)+'" aria-label="Copiar caminho de '+esc(it.name)+'" title="Copiar caminho">'+ICONS.copy+'</button></div>' +
       '<div class="actions">' +
-        '<a class="btn primary" href="file://'+esc(full)+'">'+ICONS.folder+'Pasta</a>' +
+        '<a class="btn" href="file://'+esc(full)+'">'+ICONS.folder+'Pasta</a>' +
         '<a class="btn" href="cursor://file'+esc(full)+'"><img src="https://www.google.com/s2/favicons?domain=cursor.com&sz=64" alt="" style="width:16px;height:16px;border-radius:4px">Cursor</a>' +
         '<a class="btn" href="orca-panel://open?path='+encodeURIComponent(full)+'">'+ICONS.orca+'Orca</a>' +
         (it.app ? '<a class="btn primary" href="painel-app://open?name='+encodeURIComponent(it.app)+'"><span class="ic">'+ICONS.globe+'</span>Abrir app</a>' : '') +
