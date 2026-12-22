@@ -644,7 +644,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSWind
               let json = String(data: jsonData, encoding: .utf8),
               let regex = try? NSRegularExpression(pattern: "/\\*NOTIF_COUNTS\\*/\\{.*?\\}(?=;)", options: [.dotMatchesLineSeparators]) else { return result }
         let range = NSRange(result.startIndex..., in: result)
-        return regex.stringByReplacingMatches(in: result, range: range, withTemplate: NSRegularExpression.escapedTemplate(for: json))
+        return result.replacingOccurrences(of: "/*NOTIF_COUNTS*/{}", with: json)
     }
 
     func injectChromeProfiles(into html: String) -> String {
