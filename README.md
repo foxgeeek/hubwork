@@ -1,6 +1,6 @@
 # HubWork
 
-Sua central de trabalho no macOS: projetos, apps, perfis do Chrome, servidores localhost, notificações e resumo do dia num app desktop nativo (Swift + WebKit).
+Sua central de trabalho montada pela sua IA: projetos, apps, perfis do Chrome, servidores localhost, notificações e resumo do dia num app desktop nativo. Nasceu no macOS (Swift + WebKit) e pode ser adaptada para Windows e Linux.
 
 ![HubWork em uso](docs/screenshots/hubwork-tour.gif)
 
