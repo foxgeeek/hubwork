@@ -272,6 +272,12 @@
   .notif-item .btn{width:42px;height:42px;padding:0;display:grid;place-items:center;flex:0 0 42px}
   .notif-item .stop-local{width:auto;padding:0 14px;flex-basis:auto}
   .dev-open{width:34px;flex:0 0 34px!important;padding:0!important;display:grid;place-items:center;background:rgba(235,122,60,.16)!important;color:#f4a261!important;border-color:rgba(235,122,60,.5)!important}
+
+  .pin-btn{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--faint);cursor:pointer;display:grid;place-items:center;z-index:3}
+  .pin-btn:hover{color:var(--accent);border-color:var(--accent)}
+  .pin-btn.on{background:var(--accent);color:#1a120b;border-color:var(--accent)}
+  .card,.app-tile{position:relative}
+  section{position:relative}
 </style>
 </head>
 <body>
@@ -1180,5 +1186,57 @@ document.addEventListener('click',function(e){
       <div class="settings-actions" style="justify-content:center"><button class="btn" id="workspaceCancel" type="button">Agora não</button><button class="btn" id="workspaceConfirm" type="button" style="background:#eb7a3c;color:#1c1c1f;border-color:#eb7a3c;font-weight:800">Abrir workspace</button></div>
     </div>
   </div>
+
+<script>
+(function(){
+  var KEY='painel-pins';
+  function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}}
+  function save(p){localStorage.setItem(KEY,JSON.stringify(p))}
+  function pinIcon(){return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l1 7 3 3H5l3-3z"/></svg>'}
+  function apply(){
+    var pins=load();
+    document.querySelectorAll('[data-pin-key]').forEach(function(el){
+      var on=!!pins[el.getAttribute('data-pin-key')];
+      el.classList.toggle('pinned',on);
+      var b=el.querySelector(':scope > .pin-btn'); if(b)b.classList.toggle('on',on);
+    });
+    document.querySelectorAll('.grid,.apps-grid,#profiles').forEach(function(grid){
+      var items=Array.prototype.slice.call(grid.children);
+      items.sort(function(a,b){
+        var pa=a.classList.contains('pinned')?0:1, pb=b.classList.contains('pinned')?0:1;
+        return pa-pb;
+      }).forEach(function(el){grid.appendChild(el)});
+    });
+  }
+  function decorate(){
+    document.querySelectorAll('#sections .card').forEach(function(card){
+      var name=card.getAttribute('data-project'); if(!name)return;
+      card.setAttribute('data-pin-key','projeto:'+name);
+    });
+    document.querySelectorAll('.app-tile').forEach(function(tile){
+      var name=(tile.querySelector('strong')||{}).textContent; if(!name)return;
+      tile.setAttribute('data-pin-key','app:'+name);
+    });
+    document.querySelectorAll('#profiles > section').forEach(function(sec){
+      var name=(sec.querySelector('h2')||{}).textContent; if(!name)return;
+      sec.setAttribute('data-pin-key','perfil:'+name);
+    });
+    document.querySelectorAll('[data-pin-key]').forEach(function(el){
+      if(el.querySelector(':scope > .pin-btn'))return;
+      var b=document.createElement('button'); b.type='button'; b.className='pin-btn'; b.title='Pinar no topo'; b.setAttribute('aria-label','Pinar no topo'); b.innerHTML=pinIcon();
+      b.addEventListener('click',function(e){
+        e.preventDefault(); e.stopPropagation();
+        var pins=load(), key=el.getAttribute('data-pin-key');
+        if(pins[key])delete pins[key]; else pins[key]=Date.now();
+        save(pins); apply();
+      });
+      el.appendChild(b);
+    });
+    apply();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',decorate); else decorate();
+  setTimeout(decorate,300);
+})();
+</script>
 </body>
 </html>
