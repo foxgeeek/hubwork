@@ -638,7 +638,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSWind
                         } else if let str = value as? String, str.count > 2 {
                             if key.contains("titl") && title.isEmpty { title = str }
                             else if (key.contains("body") || key.contains("subt") || key.contains("text")) && body.isEmpty { body = str }
-                            else if body.isEmpty && str.count > 12 && !str.contains("com.") { body = str }
+                            else if body.isEmpty && str.count > 12 && !str.contains("com.") && !str.hasPrefix("idle-") && str.range(of: "^[0-9a-fA-F-]{36}$", options: .regularExpression) == nil { body = str }
                         }
                     }
                     walk(plist, key: "")
