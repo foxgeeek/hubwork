@@ -564,7 +564,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSWind
             let output = String(data: data, encoding: .utf8) ?? ""
             let errText = String(data: errPipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
             if panelSettings()["logs"] != false { try? (output + errText).write(toFile: logPath("painel-notif.log"), atomically: true, encoding: .utf8) }
-            let mapping = ["claude": "Claude", "chatgpt": "ChatGPT", "openai": "ChatGPT", "muse": "Muse", "orca": "Orca", "google.chat": "Google Chat", "chat.google": "Google Chat", "mdpkiolbdkhdjpekfbkbmhigcaggjagi": "Google Chat"]
+            let mapping = ["claude": "Claude", "chatgpt": "ChatGPT", "openai": "ChatGPT", "muse": "Muse", "endo": "Muse", "anthropic": "Claude", "orca": "Orca", "google.chat": "Google Chat", "chat.google": "Google Chat", "mdpkiolbdkhdjpekfbkbmhigcaggjagi": "Google Chat"]
             for line in output.split(separator: "\n") {
                 let parts = line.split(separator: "|")
                 guard parts.count == 2, let count = Int(parts[1]) else { continue }
@@ -587,7 +587,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSWind
             let raw = listPipe.fileHandleForReading.readDataToEndOfFile()
             listTask.waitUntilExit()
             let text = String(data: raw, encoding: .utf8) ?? ""
-            let mapping = ["claude": "Claude", "chatgpt": "ChatGPT", "openai": "ChatGPT", "muse": "Muse", "orca": "Orca", "google.chat": "Google Chat", "chat.google": "Google Chat", "mdpkiolbdkhdjpekfbkbmhigcaggjagi": "Google Chat"]
+            let mapping = ["claude": "Claude", "chatgpt": "ChatGPT", "openai": "ChatGPT", "muse": "Muse", "endo": "Muse", "anthropic": "Claude", "orca": "Orca", "google.chat": "Google Chat", "chat.google": "Google Chat", "mdpkiolbdkhdjpekfbkbmhigcaggjagi": "Google Chat"]
             for line in text.split(separator: "\n") {
                 let parts = line.split(separator: "|", maxSplits: 1)
                 guard parts.count == 2 else { continue }
@@ -628,7 +628,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSWind
         if let listData = try? JSONSerialization.data(withJSONObject: notifList),
            let listJSON = String(data: listData, encoding: .utf8),
            let regex = try? NSRegularExpression(pattern: "/\\*NOTIF_LIST\\*/\\[.*?\\](?=;)", options: [.dotMatchesLineSeparators]) {
-            result = regex.stringByReplacingMatches(in: result, range: NSRange(result.startIndex..., in: result), withTemplate: NSRegularExpression.escapedTemplate(for: listJSON))
+            result = result.replacingOccurrences(of: "/*NOTIF_LIST*/[]", with: listJSON)
         }
         if let localData = try? JSONSerialization.data(withJSONObject: localServers),
            let localJSON = String(data: localData, encoding: .utf8),
