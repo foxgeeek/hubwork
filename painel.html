@@ -1256,7 +1256,7 @@ document.addEventListener('click',function(e){
     apply();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',decorate); else decorate();
-  setTimeout(decorate,300); setInterval(decorate,600);
+  setTimeout(decorate,300); ['tabProjetos','tabApps','tabChrome'].forEach(function(id){var el=document.getElementById(id); if(el)el.addEventListener('click',function(){setTimeout(decorate,50)});});
 })();
 </script>
 </body>
