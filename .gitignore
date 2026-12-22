@@ -1,0 +1,5 @@
+*.app/
+profiles-cache.json
+painel-settings.json
+painel-dev-paths.json
+.DS_Store

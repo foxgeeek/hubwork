@@ -1,0 +1,1170 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>HubWork</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0d0f; --panel:#141619; --panel2:#191c20; --line:#262a30; --line2:#31363e;
+    --text:#eceef1; --muted:#9aa3ad; --faint:#6b7480;
+    --accent:#f0782a; --accent-soft:rgba(240,120,42,.12);
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:"Manrope",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,a{font:inherit}
+  ::selection{background:rgba(240,120,42,.35)}
+
+  .app{display:grid;grid-template-columns:var(--sidebar-w,248px) minmax(0,1fr);min-height:100vh}
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:26px;
+    padding:26px 18px 20px;border-right:1px solid var(--line);background:#101214;
+  }
+  .brand{display:flex;align-items:center;gap:11px;padding:0 6px}
+  .brand-mark{
+    width:36px;height:36px;flex:0 0 36px;border-radius:10px;background:var(--accent);
+    display:grid;place-items:center;color:#171006;
+  }
+  .brand strong{display:block;font-size:15px;font-weight:800;letter-spacing:-.01em;line-height:1.15}
+  .brand span{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+  .nav-label{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 10px;margin:0 0 8px}
+  .nav{display:flex;flex-direction:column;gap:2px}
+  .nav a{
+    display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;
+    color:var(--muted);text-decoration:none;font-size:14px;font-weight:600;min-height:38px;
+    transition:background .15s,color .15s;
+  }
+  .nav a:hover{background:var(--panel2);color:var(--text)}
+  .nav a.active{background:var(--accent-soft);color:var(--text)}
+  .nav a.active .dot{background:var(--accent)}
+  .nav .dot{width:7px;height:7px;border-radius:50%;background:var(--line2);flex:0 0 7px}
+  .nav .count{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--faint);
+    background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:1px 8px}
+  .nav a.active .count{color:var(--accent);border-color:rgba(240,120,42,.4)}
+  .side-foot{margin-top:auto;border-top:1px solid var(--line);padding:16px 6px 0;color:var(--faint);font-size:12.5px;line-height:1.55}
+  .side-foot b{color:var(--muted);font-weight:700}
+  kbd{
+    font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted);
+    background:var(--panel2);border:1px solid var(--line2);border-bottom-width:2px;
+    border-radius:5px;padding:0 5px;
+  }
+
+  /* ---------- Main ---------- */
+  main{padding:28px 24px 56px;min-width:0;width:100%}
+  .head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:22px}
+  h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-.025em;line-height:1.1}
+  .sub{margin:7px 0 0;color:var(--muted);font-size:14.5px}
+  .sub b{color:var(--text);font-weight:700}
+  .search{
+    display:flex;align-items:center;gap:10px;background:var(--panel);
+    border:1px solid var(--line);border-radius:12px;padding:0 14px;min-width:min(360px,100%);
+    transition:border-color .15s, box-shadow .15s;
+  }
+  .search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .search svg{flex:0 0 auto;color:var(--faint)}
+  .search input{
+    flex:1;min-width:0;background:none;border:0;outline:0;color:var(--text);
+    font-size:15px;padding:13px 0;min-height:44px;
+  }
+  .search input::placeholder{color:var(--faint)}
+  .search .clear{
+    display:none;border:0;background:var(--panel2);color:var(--muted);cursor:pointer;
+    width:26px;height:26px;border-radius:7px;place-items:center;padding:0;
+  }
+  .search.has-text .clear{display:grid}
+  .search.has-text kbd{display:none}
+
+  section{margin-top:38px;scroll-margin-top:24px}
+  section:first-of-type{margin-top:8px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:14px}
+  .sec-head h2{margin:0;font-size:13px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+  .sec-head .rule{flex:1;height:1px;background:var(--line)}
+  .sec-head .n{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--faint)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(292px,100%),1fr));gap:14px}
+  .grid>*{min-width:0}
+  .card{
+    min-width:0;overflow:hidden;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:17px 17px 14px;display:flex;flex-direction:column;gap:0;
+    transition:border-color .16s,transform .16s,background .16s;
+  }
+  .card:hover{border-color:var(--line2);background:var(--panel2);transform:translateY(-2px)}
+  .card-top{display:flex;align-items:center;gap:12px}
+  .initials{
+    width:42px;height:42px;flex:0 0 42px;border-radius:11px;display:grid;place-items:center;
+    font-weight:800;font-size:15px;letter-spacing:.01em;
+  }
+  .card h3{margin:0;font-size:16px;font-weight:750;letter-spacing:-.01em;line-height:1.2}
+  .tag{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin-top:3px}
+  .desc{margin:12px 0 0;color:var(--muted);font-size:13.5px;line-height:1.5;min-height:40px}
+  .path{
+    margin:12px 0 0;display:flex;align-items:center;gap:8px;
+    font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--faint);
+    background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:8px;padding:7px 9px;
+  }
+  .path span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .copy{
+    flex:0 0 auto;border:0;background:none;color:var(--faint);cursor:pointer;
+    width:28px;height:28px;border-radius:6px;display:grid;place-items:center;padding:0;margin:-4px -2px -4px 0;
+  }
+  .copy:hover{background:var(--panel2);color:var(--text)}
+  .copy.done{color:#5ec97e}
+  .actions{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:14px}
+  .btn{
+    min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+    padding:10px 4px 8px;min-height:54px;border-radius:11px;text-decoration:none;
+    font-size:11.5px;font-weight:700;border:1px solid var(--line2);color:var(--text);
+    background:rgba(255,255,255,.02);transition:background .15s,border-color .15s,transform .15s;white-space:nowrap;
+  }
+  .btn:hover{background:#22262c;border-color:#3d434d;transform:translateY(-1px)}
+  .btn img{width:20px;height:20px;border-radius:5px;object-fit:contain}
+  .btn .ic{height:20px;display:flex;align-items:center}
+  .initials img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#1a0f04}
+  .btn.primary:hover{background:#ff8636;border-color:#ff8636}
+  .btn svg{flex:0 0 auto}
+  .empty{display:none;text-align:center;padding:70px 20px;color:var(--muted)}
+  .empty strong{display:block;color:var(--text);font-size:17px;margin-bottom:6px}
+  .empty button{
+    margin-top:16px;background:var(--panel2);border:1px solid var(--line2);color:var(--text);
+    border-radius:9px;padding:9px 16px;font-weight:700;cursor:pointer;min-height:38px;
+  }
+  .result-note{display:none;color:var(--muted);font-size:13.5px;margin:2px 0 0}
+  .result-note b{color:var(--accent)}
+
+  footer{margin-top:56px;border-top:1px solid var(--line);padding-top:18px;color:var(--faint);font-size:12.5px;line-height:1.6}
+
+  @media (max-width:900px){
+    .app{grid-template-columns:1fr}
+    .sidebar{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:20px 18px 14px;gap:16px}
+    .side-foot{display:none}
+    .nav{flex-direction:row;flex-wrap:wrap}
+    .nav a{border:1px solid var(--line);padding:8px 12px}
+    .nav .dot{display:none}
+    .nav .count{margin-left:2px}
+    main{padding:24px 18px 56px}
+    h1{font-size:25px}
+    .search{width:100%}
+  }
+  @media (max-width:430px){
+    .grid{grid-template-columns:1fr}
+    .desc{min-height:0}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .card{transition:none}
+    .card:hover{transform:none}
+  }
+  #painel-loading{position:fixed;inset:0;background:rgba(8,10,13,.72);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:99}
+  #painel-loading.on{display:flex}
+  #painel-loading .box{display:flex;flex-direction:column;align-items:center;gap:16px;background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:30px 38px}
+  #painel-loading .spin{width:42px;height:42px;border-radius:50%;border:4px solid rgba(255,255,255,.15);border-top-color:var(--accent);animation:pspin .8s linear infinite}
+  @keyframes pspin{to{transform:rotate(360deg)}}
+  #painel-loading strong{font-size:15px}
+  #painel-loading span{color:var(--muted);font-size:13px}
+  .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:4px}
+  .tabs button{border:0;background:transparent;color:var(--muted);font-weight:800;font-size:12px;padding:8px 2px;border-radius:8px;cursor:pointer;white-space:nowrap}
+  .tabs button.on{background:var(--accent);color:#1a0f04}
+  .site-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:14px}
+  .favs{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+  .favs summary{cursor:pointer;font-weight:800;font-size:13.5px;color:var(--accent)}
+  .fav-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;margin-top:12px;max-height:420px;overflow:auto;padding-right:4px}
+  .fav-list a{display:block;padding:8px 10px;border:1px solid var(--line);border-radius:9px;color:var(--text);text-decoration:none;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fav-list a:hover{border-color:var(--accent)}
+  .fav-list a span{display:block;color:var(--faint);font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fav-search{width:100%;margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--text);outline:0;font:inherit;font-size:13px}
+  .fav-search:focus{border-color:var(--accent)}
+  .fav-list a{display:flex;align-items:center;gap:9px}
+  .fav-icon{width:18px;height:18px;border-radius:4px;flex:0 0 18px;background:var(--panel2)}
+  .fav-list a .fav-text{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sidebar-handle{position:fixed;top:0;bottom:0;left:calc(var(--sidebar-w,248px) - 4px);width:8px;cursor:col-resize;z-index:60}
+  .sidebar-handle:hover{background:rgba(235,122,60,.35)}
+  @media (max-width:900px){.sidebar-handle{display:none}}
+  .sidebar-toggle{position:fixed;top:14px;left:calc(var(--sidebar-w,248px) - 48px);z-index:61;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer;display:grid;place-items:center}
+  .sidebar-toggle:hover{border-color:var(--accent);color:var(--accent)}
+  body.sidebar-hidden .app{grid-template-columns:minmax(0,1fr)}
+  body.sidebar-hidden main{grid-column:1;width:100%}
+  body.sidebar-hidden .sidebar{display:none}
+  body.sidebar-hidden .sidebar-handle{display:none}
+  body.sidebar-hidden .sidebar-toggle{left:14px}
+  @media (max-width:900px){.sidebar-toggle{display:none}}
+  .apps-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+  .app-tile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 10px 13px;background:var(--panel);border:1px solid var(--line);border-radius:14px;color:var(--text);text-decoration:none;text-align:center}
+  .app-tile:hover{border-color:var(--accent)}
+  .app-tile img{width:42px;height:42px;border-radius:10px;object-fit:contain}
+  .app-tile strong{font-size:13px;line-height:1.2}
+  .app-tile span{font-size:11px;color:var(--muted);line-height:1.25}
+  .app-modal{position:fixed;inset:0;background:rgba(5,6,8,.72);display:none;place-items:center;z-index:100;padding:20px}
+  .app-modal.open{display:grid}
+  .app-modal-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px;max-width:380px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+  .app-modal-card img{width:56px;height:56px;border-radius:14px;margin-bottom:12px}
+  .app-modal-card h3{margin:0 0 8px;font-size:19px}
+  .app-modal-card p{margin:0 0 20px;color:var(--muted);font-size:14px;line-height:1.5}
+  .app-modal-actions{display:flex;gap:10px;justify-content:center}
+  .app-modal-actions .btn{padding:11px 20px;border-radius:11px;font-size:14px;font-weight:800;line-height:1;min-height:0}
+  .open-toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px 16px;display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:700;opacity:0;pointer-events:none;transition:.22s;z-index:110;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+  .open-toast.show{opacity:1;transform:translate(-50%,0)}
+  .open-toast .spin{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .initials{position:relative}
+  .icon-color{position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:50%;border:2px solid var(--panel);background:conic-gradient(#f66,#fc3,#6c6,#39f,#c6f,#f66);cursor:pointer;z-index:2}
+  .app-tile{position:relative}
+  .notif-badge{position:absolute;top:8px;right:8px;background:#e5484d;color:#fff;font-size:11px;font-weight:800;min-width:20px;height:20px;border-radius:999px;display:grid;place-items:center;padding:0 6px}
+  .settings-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:120;display:none;place-items:center;padding:20px}
+  .settings-backdrop.open{display:grid}
+  .settings-card{width:min(460px,100%);background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.45)}
+  .settings-card h3{margin:0 0 4px;font-size:20px}
+  .settings-card p{margin:0 0 16px;color:var(--muted);font-size:13px}
+  .setting-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid var(--border)}
+  .setting-row strong{display:block;font-size:14px}
+  .setting-row span{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+  .switch{position:relative;width:48px;height:28px;flex:0 0 auto}
+  .switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+  .switch i{position:absolute;inset:0;background:#475569;border-radius:999px;transition:.2s}
+  .switch i:after{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+  .switch input:checked+i{background:#eb7a3c}
+  .switch input:checked+i:after{transform:translateX(20px)}
+  .settings-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+  .day-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 4px}
+  .day-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 15px;min-width:0}
+  .day-card small{display:block;color:var(--faint);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+  .day-card strong{display:block;margin-top:4px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .day-card span{display:block;color:var(--muted);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bell{position:relative;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
+  .bell .notif-badge{top:-6px;right:-6px}
+  .head-actions{display:flex;gap:10px;align-items:center}
+  .quick-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .quick-links a{font-size:11px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 9px;text-decoration:none}
+  .quick-links a:hover{color:#eb7a3c;border-color:rgba(235,122,60,.5)}
+  .notif-list{display:grid;gap:8px;max-height:55vh;overflow:auto;margin-top:12px}
+  .notif-item{border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:var(--panel2)}
+  .notif-item strong{font-size:13px}
+  .notif-item p{margin:3px 0 0;color:var(--muted);font-size:12px}
+  .notif-item small{color:var(--faint)}
+  @media(max-width:900px){.day-strip{grid-template-columns:1fr}}
+  /* actions-wrap */
+  .actions{display:flex;flex-wrap:wrap;gap:7px}
+  .actions .btn{flex:1 1 82px;min-width:82px;padding:9px 8px;font-size:12px;white-space:nowrap}
+  .quick-links a{display:inline-flex;align-items:center;gap:6px}
+  .quick-links img{width:14px;height:14px;border-radius:3px}
+  .actions .btn img{width:16px;height:16px;object-fit:contain}
+  .dev-toggle.loading{opacity:.75;pointer-events:none}
+  .dev-toggle .spin{width:14px;height:14px;border:2px solid rgba(255,255,255,.25);border-top-color:#eb7a3c;border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .dev-toggle.dev-running{background:rgba(229,72,77,.16)!important;color:#ff8589!important;border-color:rgba(229,72,77,.55)!important;font-weight:800}
+  .notif-item.new-server{background:rgba(235,122,60,.16)!important;border:1px solid rgba(235,122,60,.65)!important}
+  .notif-item.new-server strong{color:#f4a261}
+  .notif-item .btn{width:42px;height:42px;padding:0;display:grid;place-items:center;flex:0 0 42px}
+  .notif-item .stop-local{width:auto;padding:0 14px;flex-basis:auto}
+  .dev-open{width:34px;flex:0 0 34px!important;padding:0!important;display:grid;place-items:center;background:rgba(235,122,60,.16)!important;color:#f4a261!important;border-color:rgba(235,122,60,.5)!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <button class="sidebar-toggle" title="Mostrar/ocultar barra lateral" aria-label="Mostrar ou ocultar barra lateral"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button>
+  <div class="sidebar-handle" title="Arrasta pra redimensionar · clique duplo reseta"></div>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>
+      </div>
+      <div>
+        <strong>Workspaces</strong>
+        <span>Mac do Léo</span>
+      </div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button type="button" id="tabProjetos" class="on">Projetos</button>
+      <button type="button" id="tabApps">Apps</button>
+      <button type="button" id="tabChrome">Perfis</button>
+    </div>
+    <nav aria-label="Sections">
+      <p class="nav-label">Sections</p>
+      <div class="nav" id="nav"></div>
+    </nav>
+    <div class="side-foot">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+        <a class="btn" style="background:var(--panel-2,#1c1c22);color:#eb7a3c;border-color:rgba(235,122,60,.45)" href="painel-update://refresh" title="Atualizar lista" aria-label="Atualizar lista"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg></a>
+        <a class="btn" style="background:var(--panel-2,#1c1c22);color:#f4a261;border-color:rgba(244,162,97,.4)" href="painel-rebuild://run" title="Recompilar app" aria-label="Recompilar app"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/></svg></a>
+        <button class="btn" id="openLocalServers" type="button" title="Servidores localhost rodando" aria-label="Servidores localhost rodando" style="background:var(--panel-2,#1c1c22);color:#eb7a3c;border-color:rgba(235,122,60,.45);font-weight:800"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg><span id="localCount">0</span></button>
+        <button class="btn" id="openSettings" type="button" title="Configurações" aria-label="Configurações" style="grid-column:1/-1;background:#eb7a3c;color:#1c1c1f;border-color:#eb7a3c;font-weight:800"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>Configurações</button>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="head">
+      <div>
+        <h1>Seus projetos, num lugar só.</h1>
+        <p class="sub" id="stats"></p>
+      </div>
+      <div class="head-actions">
+      <button class="bell" id="openNotifications" type="button" title="Central de notificações" aria-label="Central de notificações">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <span class="notif-badge" id="bellBadge" style="display:none"></span>
+      </button>
+      <label class="search" id="searchBox">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search" type="text" placeholder="Buscar projeto, pasta, tag…" autocomplete="off" aria-label="Buscar projeto">
+        <kbd>/</kbd>
+        <button class="clear" id="clear" type="button" aria-label="Limpar busca">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </label>
+      </div>
+    </div>
+    <div class="day-strip" id="dayStrip">
+      <div class="day-card"><small>Próxima reunião</small><strong id="dayEvent">Carregando…</strong><span id="dayEventSub">Calendário do Mac</span></div>
+      <div class="day-card"><small>Sua cidade</small><strong id="dayWeather">Carregando…</strong><span id="dayWeatherSub">Clima agora</span></div>
+      <div class="day-card"><small>Servidores</small><strong>Localhost</strong><span>Veja e pare pelo botão embaixo</span></div>
+    </div>
+
+    <p class="result-note" id="resultNote"></p>
+    <div id="sections"></div>
+    <div id="profiles" style="display:none"></div>
+    <div id="apps" style="display:none"></div>
+
+    <div class="empty" id="empty">
+      <strong>Nada por aqui com esse termo.</strong>
+      Tenta outro nome, uma tag ou parte do caminho da pasta.
+      <br><button type="button" id="emptyClear">Limpar busca</button>
+    </div>
+
+    <footer>
+      Caminhos em <span style="font-family:'IBM Plex Mono',monospace">~</span> — os botões funcionam abrindo esta página no Mac.
+    </footer>
+  </main>
+</div>
+
+<script>
+var HOME = "~";
+
+var SECTIONS = [
+  { id:"foco", title:"Em foco", items:[
+    { name:"Meu projeto", tag:"Exemplo", desc:"Edite config de exemplo e coloque seus projetos aqui.", path:"~/projetos/meu-projeto", site:"https://example.com" }
+  ]},
+  { id:"projetos", title:"Projetos", items:[
+    { name:"Outro projeto", tag:"Exemplo", desc:"Cards abrem pasta, Cursor, Orca, site e servidor dev.", path:"~/projetos/outro-projeto" }
+  ]},
+  { id:"atalhos", title:"Atalhos", items:[
+    { name:"Projetos", tag:"Pasta", desc:"Pasta principal dos seus projetos.", path:"~/projetos" },
+    { name:"Downloads", tag:"Pasta", desc:"Downloads do Mac.", path:"~/Downloads" },
+    { name:"Documentos", tag:"Pasta", desc:"Documentos do Mac.", path:"~/Documents" }
+  ]}
+];
+
+/* Paleta das iniciais: cores sólidas, sem gradiente */
+var COLORS = [
+  ["#f0782a","#1d1005"],["#3e9b6b","#07160e"],["#4a86c9","#08131f"],["#c9524a","#1d0a08"],
+  ["#b98a2e","#1a1204"],["#7d6bc4","#100c22"],["#2e9aa6","#05181b"],["#c45a8c","#1d0a14"],
+  ["#6b9e3e","#101a06"],["#c9702e","#1d1005"],["#5a7fc4","#0a1120"],["#a65ac4","#160a1d"]
+];
+
+var ICONS = {
+  folder:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>',
+  code:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4M16 8l4 4-4 4"/></svg>',
+  vscode:'<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48bWFzayBpZD0iYSIgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIHg9IjAiIHk9IjAiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHN0eWxlPSJtYXNrLXR5cGU6YWxwaGEiPjxwYXRoIGZpbGw9IiNmZmYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTkwLjc2NyAxMjcuMTI2YTcuOTY4IDcuOTY4IDAgMCAwIDYuMzUtLjI0NGwyNi4zNTMtMTIuNjgxYTggOCAwIDAgMCA0LjUzLTcuMjA5VjIxLjAwOWE4IDggMCAwIDAtNC41My03LjIxTDk3LjExNyAxLjEyYTcuOTcgNy45NyAwIDAgMC05LjA5MyAxLjU0OGwtNTAuNDUgNDYuMDI2TDE1LjYgMzIuMDEzYTUuMzI4IDUuMzI4IDAgMCAwLTYuODA3LjMwMmwtNy4wNDggNi40MTFhNS4zMzUgNS4zMzUgMCAwIDAtLjAwNiA3Ljg4OEwyMC43OTYgNjQgMS43NCA4MS4zODdhNS4zMzYgNS4zMzYgMCAwIDAgLjAwNiA3Ljg4N2w3LjA0OCA2LjQxMWE1LjMyNyA1LjMyNyAwIDAgMCA2LjgwNy4zMDNsMjEuOTc0LTE2LjY4IDUwLjQ1IDQ2LjAyNWE3Ljk2IDcuOTYgMCAwIDAgMi43NDMgMS43OTNabTUuMjUyLTkyLjE4M0w1Ny43NCA2NGwzOC4yOCAyOS4wNThWMzQuOTQzWiIgY2xpcC1ydWxlPSJldmVub2RkIi8+PC9tYXNrPjxnIG1hc2s9InVybCgjYSkiPjxwYXRoIGZpbGw9IiMwMDY1QTkiIGQ9Ik0xMjMuNDcxIDEzLjgyIDk3LjA5NyAxLjEyQTcuOTczIDcuOTczIDAgMCAwIDg4IDIuNjY4TDEuNjYyIDgxLjM4N2E1LjMzMyA1LjMzMyAwIDAgMCAuMDA2IDcuODg3bDcuMDUyIDYuNDExYTUuMzMzIDUuMzMzIDAgMCAwIDYuODExLjMwM2wxMDMuOTcxLTc4Ljg3NWMzLjQ4OC0yLjY0NiA4LjQ5OC0uMTU4IDguNDk4IDQuMjJ2LS4zMDZhOC4wMDEgOC4wMDEgMCAwIDAtNC41MjktNy4yMDhaIi8+PGcgZmlsdGVyPSJ1cmwoI2IpIj48cGF0aCBmaWxsPSIjMDA3QUNDIiBkPSJtMTIzLjQ3MSAxMTQuMTgxLTI2LjM3NCAxMi42OThBNy45NzMgNy45NzMgMCAwIDEgODggMTI1LjMzM0wxLjY2MiA0Ni42MTNhNS4zMzMgNS4zMzMgMCAwIDEgLjAwNi03Ljg4N2w3LjA1Mi02LjQxMWE1LjMzMyA1LjMzMyAwIDAgMSA2LjgxMS0uMzAzbDEwMy45NzEgNzguODc0YzMuNDg4IDIuNjQ3IDguNDk4LjE1OSA4LjQ5OC00LjIxOXYuMzA2YTguMDAxIDguMDAxIDAgMCAxLTQuNTI5IDcuMjA4WiIvPjwvZz48ZyBmaWx0ZXI9InVybCgjYykiPjxwYXRoIGZpbGw9IiMxRjlDRjAiIGQ9Ik05Ny4wOTggMTI2Ljg4MkE3Ljk3NyA3Ljk3NyAwIDAgMSA4OCAxMjUuMzMzYzIuOTUyIDIuOTUyIDggLjg2MSA4LTMuMzE0VjUuOThjMC00LjE3NS01LjA0OC02LjI2Ni04LTMuMzEzYTcuOTc3IDcuOTc3IDAgMCAxIDkuMDk4LTEuNTQ5TDEyMy40NjcgMTMuOEE4IDggMCAwIDEgMTI4IDIxLjAxdjg1Ljk4MmE4IDggMCAwIDEtNC41MzMgNy4yMWwtMjYuMzY5IDEyLjY4MVoiLz48L2c+PHBhdGggZmlsbD0idXJsKCNkKSIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNOTAuNjkgMTI3LjEyNmE3Ljk2OCA3Ljk2OCAwIDAgMCA2LjM0OS0uMjQ0bDI2LjM1My0xMi42ODFhOCA4IDAgMCAwIDQuNTMtNy4yMVYyMS4wMDlhOCA4IDAgMCAwLTQuNTMtNy4yMUw5Ny4wMzkgMS4xMmE3Ljk3IDcuOTcgMCAwIDAtOS4wOTMgMS41NDhsLTUwLjQ1IDQ2LjAyNi0yMS45NzQtMTYuNjhhNS4zMjggNS4zMjggMCAwIDAtNi44MDcuMzAybC03LjA0OCA2LjQxMWE1LjMzNiA1LjMzNiAwIDAgMC0uMDA2IDcuODg4TDIwLjcxOCA2NCAxLjY2MiA4MS4zODZhNS4zMzUgNS4zMzUgMCAwIDAgLjAwNiA3Ljg4OGw3LjA0OCA2LjQxMWE1LjMyOCA1LjMyOCAwIDAgMCA2LjgwNy4zMDNsMjEuOTc1LTE2LjY4MSA1MC40NSA0Ni4wMjZhNy45NTkgNy45NTkgMCAwIDAgMi43NDIgMS43OTNabTUuMjUyLTkyLjE4NEw1Ny42NjIgNjRsMzguMjggMjkuMDU3VjM0Ljk0M1oiIGNsaXAtcnVsZT0iZXZlbm9kZCIgb3BhY2l0eT0iMC4yNSIgc3R5bGU9Im1peC1ibGVuZC1tb2RlOm92ZXJsYXkiLz48L2c+PGRlZnM+PGZpbHRlciBpZD0iYiIgd2lkdGg9IjE0NC43NDQiIGhlaWdodD0iMTEzLjQwOCIgeD0iLTguNDExMTUiIHk9IjIyLjU5NDQiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCIvPjxmZUNvbG9yTWF0cml4IGluPSJTb3VyY2VBbHBoYSIgcmVzdWx0PSJoYXJkQWxwaGEiIHZhbHVlcz0iMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMTI3IDAiLz48ZmVPZmZzZXQvPjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjQuMTY2NjciLz48ZmVDb2xvck1hdHJpeCB2YWx1ZXM9IjAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAuMjUgMCIvPjxmZUJsZW5kIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiBtb2RlPSJvdmVybGF5IiByZXN1bHQ9ImVmZmVjdDFfZHJvcFNoYWRvd18xXzM2Ii8+PGZlQmxlbmQgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iZWZmZWN0MV9kcm9wU2hhZG93XzFfMzYiIHJlc3VsdD0ic2hhcGUiLz48L2ZpbHRlcj48ZmlsdGVyIGlkPSJjIiB3aWR0aD0iNTYuNjY2NyIgaGVpZ2h0PSIxNDQuMDA3IiB4PSI3OS42NjY3IiB5PSItOC4wMDM1IiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiIGZpbHRlclVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PGZlRmxvb2QgZmxvb2Qtb3BhY2l0eT0iMCIgcmVzdWx0PSJCYWNrZ3JvdW5kSW1hZ2VGaXgiLz48ZmVDb2xvck1hdHJpeCBpbj0iU291cmNlQWxwaGEiIHJlc3VsdD0iaGFyZEFscGhhIiB2YWx1ZXM9IjAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDEyNyAwIi8+PGZlT2Zmc2V0Lz48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSI0LjE2NjY3Ii8+PGZlQ29sb3JNYXRyaXggdmFsdWVzPSIwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwLjI1IDAiLz48ZmVCbGVuZCBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgbW9kZT0ib3ZlcmxheSIgcmVzdWx0PSJlZmZlY3QxX2Ryb3BTaGFkb3dfMV8zNiIvPjxmZUJsZW5kIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9ImVmZmVjdDFfZHJvcFNoYWRvd18xXzM2IiByZXN1bHQ9InNoYXBlIi8+PC9maWx0ZXI+PGxpbmVhckdyYWRpZW50IGlkPSJkIiB4MT0iNjMuOTIyMiIgeDI9IjYzLjkyMjIiIHkxPSIwLjMyOTkwMiIgeTI9IjEyNy42NyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjwvc3ZnPgo=" alt="">',
+  orca:'<img src="data:image/png;base64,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" alt="">',
+  globe:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg>',
+  copy:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  check:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  gem:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 8l7 13 7-13-7-5Z"/><path d="M5 8h14M12 3l-3 5 3 13 3-13-3-5"/></svg>'
+};
+
+function expand(p){ return HOME + p.slice(1); }
+function fallbackIcon(name,c){
+  var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="'+c[0]+'"/><circle cx="72" cy="24" r="20" fill="rgba(255,255,255,.18)"/><text x="48" y="60" font-family="Arial,sans-serif" font-size="34" font-weight="800" fill="'+c[1]+'" text-anchor="middle">'+initials(name)+'</text></svg>';
+  return 'data:image/svg+xml;utf8,'+encodeURIComponent(svg);
+}
+function initials(name){
+  var clean = name.replace(/[^A-Za-zÀ-ÿ0-9 ]/g," ").trim().split(/\s+/);
+  if(clean.length >= 2) return (clean[0][0] + clean[1][0]).toUpperCase();
+  return name.slice(0,2).toUpperCase();
+}
+var QUICK_LINKS={};
+function quickLinks(it){
+  var links=QUICK_LINKS[it.name]||[];
+  if(!links.length) return '';
+  return '<div class="quick-links">'+links.map(function(l){var domain=l[1].split('/')[2];return '<a href="'+l[1]+'" target="_blank" rel="noopener"><img src="https://www.google.com/s2/favicons?domain='+domain+'&sz=32" alt="">'+l[0]+'</a>';}).join('')+'</div>';
+}
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }
+
+var total = 0, colorIdx = 0;
+var navHtml = "", secHtml = "";
+
+var projectClicks={};
+try{ projectClicks=JSON.parse(localStorage.getItem('painel-project-clicks')||'{}'); }catch(e){}
+var focoSec=SECTIONS.filter(function(sec){return sec.id==='foco';})[0];
+if(focoSec){
+  focoSec.items=focoSec.items.map(function(it,i){return {it:it,i:i};})
+    .sort(function(a,b){return ((projectClicks[b.it.name]||0)-(projectClicks[a.it.name]||0))||(a.i-b.i);})
+    .map(function(x){return x.it;});
+}
+SECTIONS.forEach(function(sec){
+  total += sec.items.length;
+  navHtml += '<a href="#'+sec.id+'" data-nav="'+sec.id+'"><span class="dot"></span>'+esc(sec.title)+
+             '<span class="count">'+sec.items.length+'</span></a>';
+  secHtml += '<section id="'+sec.id+'" data-section="'+sec.id+'">' +
+    '<div class="sec-head"><h2>'+esc(sec.title)+'</h2><span class="rule"></span><span class="n">'+sec.items.length+'</span></div>' +
+    '<div class="grid">';
+  sec.items.forEach(function(it){
+    var full = expand(it.path);
+    var c = COLORS[colorIdx++ % COLORS.length];
+    var search = (it.name+" "+it.tag+" "+it.desc+" "+it.path+" "+sec.title).toLowerCase();
+    secHtml += '<article class="card" data-project="'+esc(it.name)+'" data-search="'+esc(search)+'">' +
+      '<div class="card-top">' +
+        '<div class="initials" data-icon-key="'+esc(it.name)+'" data-icon-path="'+esc(it.path||'')+'" title="Clique pra trocar o ícone" style="background:'+c[0]+';color:'+c[1]+';cursor:pointer" aria-hidden="true">'+'<img src="'+(it.icon||fallbackIcon(it.name,c))+'" alt="">'+'<span class="icon-color" data-color-key="'+esc(it.name)+'" title="Cor de fundo do ícone"></span>'+'</div>' +
+        '<div><h3>'+esc(it.name)+'</h3><div class="tag">'+esc(it.tag)+'</div></div>' +
+      '</div>' +
+      '<p class="desc">'+esc(it.desc)+'</p>' +
+      '<div class="path"><span title="'+esc(full)+'">'+esc(it.path)+'</span>' +
+        '<button class="copy" type="button" data-copy="'+esc(full)+'" aria-label="Copiar caminho de '+esc(it.name)+'" title="Copiar caminho">'+ICONS.copy+'</button></div>' +
+      '<div class="actions">' +
+        '<a class="btn primary" href="file://'+esc(full)+'">'+ICONS.folder+'Pasta</a>' +
+        '<a class="btn" href="cursor://file'+esc(full)+'"><img src="https://www.google.com/s2/favicons?domain=cursor.com&sz=64" alt="" style="width:16px;height:16px;border-radius:4px">Cursor</a>' +
+        '<a class="btn" href="orca-panel://open?path='+encodeURIComponent(full)+'">'+ICONS.orca+'Orca</a>' +
+        (it.app ? '<a class="btn primary" href="painel-app://open?name='+encodeURIComponent(it.app)+'"><span class="ic">'+ICONS.globe+'</span>Abrir app</a>' : '') +
+        (it.site ? '<a class="btn" href="'+esc(it.site)+'" target="_blank" rel="noopener">'+ICONS.globe+'Site</a>' : '') +
+        (it.obsidian ? '<a class="btn" href="obsidian://open">'+ICONS.gem+'Obsidian</a>' : '') +
+        '<a class="btn primary" href="painel-workspace://open?path='+encodeURIComponent(full)+(it.site?'&site='+encodeURIComponent(it.site):'')+'"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>Workspace</a>' +
+        '<a class="btn dev-toggle" data-dev-path="'+esc(full)+'" data-dev-name="'+esc(it.name)+'" href="painel-dev://toggle?path='+encodeURIComponent(full)+'&name='+encodeURIComponent(it.name)+'"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Dev</a>' +
+      '</div>' + quickLinks(it) + '</article>';
+  });
+  secHtml += '</div></section>';
+});
+
+document.getElementById("nav").innerHTML = navHtml;
+document.getElementById("sections").innerHTML = secHtml;
+document.getElementById("stats").innerHTML =
+  "<b>"+total+" atalhos</b> em "+SECTIONS.length+" sections — pasta, editor e site a um clique.";
+
+/* ---------- Busca ---------- */
+var input = document.getElementById("search");
+var box = document.getElementById("searchBox");
+var empty = document.getElementById("empty");
+var note = document.getElementById("resultNote");
+
+function norm(s){ return s.normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
+
+function applySearch(){
+  var q = norm(input.value.trim().toLowerCase());
+  box.classList.toggle("has-text", q.length > 0);
+  var visible = 0;
+  document.querySelectorAll("[data-section]").forEach(function(sec){
+    var secVisible = 0;
+    sec.querySelectorAll(".card").forEach(function(card){
+      var hit = !q || norm(card.getAttribute("data-search")).indexOf(q) !== -1;
+      card.style.display = hit ? "" : "none";
+      if(hit){ secVisible++; visible++; }
+    });
+    sec.style.display = secVisible ? "" : "none";
+    var n = sec.querySelector(".sec-head .n");
+    if(n) n.textContent = q ? secVisible + " de " + sec.querySelectorAll(".card").length
+                             : sec.querySelectorAll(".card").length;
+  });
+  empty.style.display = visible ? "none" : "block";
+  if(q && visible){
+    note.style.display = "block";
+    note.innerHTML = "<b>"+visible+"</b> " + (visible === 1 ? "resultado" : "resultados") +
+                     " para “"+esc(input.value.trim())+"”";
+  } else {
+    note.style.display = "none";
+  }
+}
+input.addEventListener("input", applySearch);
+
+function clearSearch(){ input.value = ""; applySearch(); input.focus(); }
+document.getElementById("clear").addEventListener("click", clearSearch);
+document.getElementById("emptyClear").addEventListener("click", clearSearch);
+
+document.addEventListener("keydown", function(e){
+  var typing = /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+  if(e.key === "/" && !typing){ e.preventDefault(); input.focus(); input.select(); }
+  if((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k"){ e.preventDefault(); input.focus(); input.select(); }
+  if(e.key === "Escape" && typing){ input.value = ""; applySearch(); input.blur(); }
+});
+
+/* ---------- Copiar caminho ---------- */
+document.addEventListener("click", function(e){
+  var btn = e.target.closest("[data-copy]");
+  if(!btn) return;
+  var text = btn.getAttribute("data-copy");
+  function done(){
+    btn.innerHTML = ICONS.check; btn.classList.add("done");
+    setTimeout(function(){ btn.innerHTML = ICONS.copy; btn.classList.remove("done"); }, 1400);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+  } else fallback();
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }catch(err){}
+    document.body.removeChild(ta);
+  }
+});
+
+/* ---------- Section ativa na sidebar ---------- */
+var navLinks = {};
+document.querySelectorAll("[data-nav]").forEach(function(a){ navLinks[a.getAttribute("data-nav")] = a; });
+var observer = new IntersectionObserver(function(entries){
+  entries.forEach(function(en){
+    if(en.isIntersecting){
+      Object.keys(navLinks).forEach(function(k){ navLinks[k].classList.remove("active"); });
+      var link = navLinks[en.target.id];
+      if(link) link.classList.add("active");
+    }
+  });
+}, { rootMargin: "-15% 0px -70% 0px" });
+document.querySelectorAll("[data-section]").forEach(function(s){ observer.observe(s); });
+
+var CHROME_PROFILES = /*CHROME_PROFILES*/[];
+var CHROME_SITES = [
+  {name:"Gmail", url:"https://mail.google.com"},
+  {name:"Drive", url:"https://drive.google.com"},
+  {name:"Agenda", url:"https://calendar.google.com"},
+  {name:"YouTube", url:"https://www.youtube.com"},
+  {name:"GitHub", url:"https://github.com"},
+  {name:"Instagram", url:"https://www.instagram.com"},
+  {name:"X", url:"https://x.com"},
+  {name:"ChatGPT", url:"https://chatgpt.com"},
+  {name:"Claude", url:"https://claude.ai"},
+  {name:"Search Console", url:"https://search.google.com/search-console"},
+  {name:"Analytics", url:"https://analytics.google.com"},
+  {name:"AdSense", url:"https://adsense.google.com"}
+];
+function chromeHref(profile, url){
+  return 'painel-chrome://open?profile='+encodeURIComponent(profile)+'&url='+encodeURIComponent(url);
+}
+function renderProfiles(){
+  var nav='', html='';
+  if(!CHROME_PROFILES.length){
+    html='<div class="empty" style="display:block"><strong>Nenhum perfil detectado ainda.</strong><br>Clica em Atualizar lista pra o painel ler os perfis do Chrome neste Mac.</div>';
+  }
+  CHROME_PROFILES.forEach(function(pr,i){
+    var id='perfil-'+i;
+    nav+='<a href="#'+id+'"><span class="dot"></span>'+esc(pr.name)+'<span class="count">'+esc(pr.dir)+'</span></a>';
+    html+='<section id="'+id+'"><div class="sec-head"><h2>'+esc(pr.name)+'</h2><span>'+esc(pr.email||pr.dir)+'</span></div>';
+    html+='<div class="card"><div class="card-top"><div class="initials" aria-hidden="true">'+(pr.icon?'<img src="'+pr.icon+'" alt="">':esc(initials(pr.name)))+'</div><div><h3>'+esc(pr.name)+'</h3><div class="tag">Perfil do Chrome · '+esc(pr.dir)+'</div></div></div>';
+    html+='<p class="desc">Abre no Chrome já logado neste perfil.</p><div class="site-grid">';
+    html+='<a class="btn primary" href="'+chromeHref(pr.dir,'about:blank')+'"><span class="ic"><img src="https://www.google.com/chrome/static/images/chrome-logo.svg" alt="" style="width:18px;height:18px"></span>Abrir Chrome</a>';
+    CHROME_SITES.forEach(function(site){
+      var dom=''; try{ dom=new URL(site.url).hostname; }catch(e){}
+      html+='<a class="btn" href="'+chromeHref(pr.dir,site.url)+'"><span class="ic"><img src="https://www.google.com/s2/favicons?domain='+encodeURIComponent(dom)+'&sz=64" alt="" loading="lazy" style="width:18px;height:18px;border-radius:4px"></span>'+esc(site.name)+'</a>';
+    });
+    html+='</div>';
+    var favs=pr.bookmarks||[];
+    html+='<details class="favs"><summary>Favoritos ('+favs.length+')</summary><input class="fav-search" type="text" placeholder="Buscar favorito…" aria-label="Buscar favorito"><div class="fav-list">';
+    if(!favs.length) html+='<span style="color:var(--muted);font-size:13px">Nenhum favorito neste perfil.</span>';
+    favs.forEach(function(f){
+      var domain=''; try{ domain=new URL(f.url).hostname; }catch(e){}
+      html+='<a href="'+chromeHref(pr.dir,f.url)+'" title="'+esc(f.url)+'"><img class="fav-icon" src="https://www.google.com/s2/favicons?domain='+encodeURIComponent(domain)+'&sz=64" alt="" loading="lazy"><span class="fav-text">'+esc(f.name)+'<span>'+esc(f.folder||domain)+'</span></span></a>';
+    });
+    html+='</div></details></div></section>';
+  });
+  document.getElementById('profiles').innerHTML=html;
+  return nav;
+}
+
+var DAILY_APPS = [
+  {name:"Google Chat", app:"Google Chat 1", domain:"chat.google.com", desc:"Chat do trabalho."},
+  {name:"GatherV2", app:"GatherV2", domain:"gather.town", desc:"Escritório virtual do time."},
+  {name:"VS Code", app:"Visual Studio Code", domain:"code.visualstudio.com", desc:"Editor de código."},
+  {name:"Google Chrome", app:"Google Chrome", domain:"google.com", desc:"Navegador e perfis."},
+  {name:"Gmail", app:"Gmail", domain:"mail.google.com", desc:"E-mail no app do Chrome."},
+  {name:"YouTube", app:"YouTube", domain:"youtube.com", desc:"Vídeos e música."},
+  {name:"Obsidian", app:"Obsidian", domain:"obsidian.md", desc:"Notas em Markdown."},
+  {name:"Clipchamp", app:"Clipchamp", domain:"clipchamp.com", desc:"Editor de vídeo."},
+  {name:"Spotify", app:"Spotify", domain:"spotify.com", desc:"Música."},
+  {name:"WhatsApp", app:"WhatsApp", domain:"whatsapp.com", desc:"Mensagens."},
+  {name:"Telegram", app:"Telegram", domain:"telegram.org", desc:"Mensagens."},
+  {name:"Notion", app:"Notion", domain:"notion.so", desc:"Notas e docs."},
+  {name:"Figma", app:"Figma", domain:"figma.com", desc:"Design."},
+  {name:"Docker", app:"Docker", domain:"docker.com", desc:"Containers locais."},
+  {name:"Finder", app:"Finder", domain:"apple.com", desc:"Arquivos do Mac."}
+];
+var NOTIF_COUNTS = /*NOTIF_COUNTS*/{};
+var AI_APPS = [
+  {name:"Claude", app:"Claude", domain:"claude.ai", desc:"Assistente da Anthropic.", fallback:"https://claude.ai/download"},
+  {name:"ChatGPT", app:"ChatGPT", domain:"chatgpt.com", desc:"Assistente da OpenAI.", fallback:"https://openai.com/chatgpt/download/"},
+  {name:"Muse", app:"Muse", domain:"muse.ai", desc:"Teu agente pessoal.", fallback:"https://muse.ai"},
+  {name:"Orca", app:"Orca", domain:"orca.dev", desc:"Workspaces com agentes.", fallback:"https://orca.dev"}
+];
+function renderApps(){
+  var html='<section id="apps-ia"><div class="sec-head"><h2>Apps de IA</h2><span>'+AI_APPS.length+' apps</span></div><div class="apps-grid">';
+  AI_APPS.forEach(function(ap){
+    var badge=NOTIF_COUNTS[ap.name]?'<span class="notif-badge">'+NOTIF_COUNTS[ap.name]+'</span>':'';
+    html+='<a class="app-tile" href="painel-app://open?name='+encodeURIComponent(ap.app)+(ap.fallback?'&fallback='+encodeURIComponent(ap.fallback):'')+'">'+badge+'<img src="https://www.google.com/s2/favicons?domain='+encodeURIComponent(ap.domain)+'&sz=128" alt="" loading="lazy"><strong>'+esc(ap.name)+'</strong><span>'+esc(ap.desc)+'</span></a>';
+  });
+  html+='</div></section><section id="apps-dia"><div class="sec-head"><h2>Apps do dia a dia</h2><span>'+DAILY_APPS.length+' apps</span></div><div class="apps-grid">';
+  DAILY_APPS.forEach(function(ap){
+    var icon=ap.name==='Google Chrome'?'https://www.google.com/chrome/static/images/chrome-logo.svg':'https://www.google.com/s2/favicons?domain='+encodeURIComponent(ap.domain||'')+'&sz=128';
+    html+='<a class="app-tile" href="painel-app://open?name='+encodeURIComponent(ap.app)+(ap.fallback?'&fallback='+encodeURIComponent(ap.fallback):'')+'"><img src="'+icon+'" alt="" loading="lazy"><strong>'+esc(ap.name)+'</strong><span>'+esc(ap.desc)+'</span></a>';
+  });
+  html+='</div></section>';
+  document.getElementById('apps').innerHTML=html;
+  return '<a href="#apps-ia"><span class="dot"></span>Apps de IA<span class="count">'+AI_APPS.length+'</span></a><a href="#apps-dia"><span class="dot"></span>Apps do dia a dia<span class="count">'+DAILY_APPS.length+'</span></a>';
+}
+var appsNav = renderApps();
+var profilesNav = renderProfiles();
+document.addEventListener('input',function(e){
+  if(!e.target.classList || !e.target.classList.contains('fav-search')) return;
+  var q=e.target.value.toLowerCase();
+  var list=e.target.parentElement.querySelector('.fav-list');
+  if(!list) return;
+  Array.prototype.forEach.call(list.querySelectorAll('a'),function(a){
+    a.style.display=a.textContent.toLowerCase().indexOf(q)>-1?'':'none';
+  });
+});
+var projectsNav = document.getElementById('nav').innerHTML;
+function switchTab(mode){
+  document.getElementById('tabProjetos').classList.toggle('on',mode==='projetos');
+  document.getElementById('tabApps').classList.toggle('on',mode==='apps');
+  document.getElementById('tabChrome').classList.toggle('on',mode==='chrome');
+  document.getElementById('sections').style.display=mode==='projetos'?'':'none';
+  document.getElementById('apps').style.display=mode==='apps'?'':'none';
+  document.getElementById('profiles').style.display=mode==='chrome'?'':'none';
+  document.getElementById('searchBox').style.display=mode==='projetos'?'':'none';
+  document.getElementById('nav').innerHTML=mode==='chrome'?profilesNav:(mode==='apps'?appsNav:projectsNav);
+  document.querySelector('h1').textContent=mode==='chrome'?'Perfis do Chrome, cada um no seu login.':(mode==='apps'?'Teus apps, num clique só.':'Seus projetos, num lugar só.');
+  window.scrollTo(0,0);
+}
+document.getElementById('tabProjetos').addEventListener('click',function(){switchTab('projetos')});
+document.getElementById('tabApps').addEventListener('click',function(){switchTab('apps')});
+document.getElementById('tabChrome').addEventListener('click',function(){switchTab('chrome')});
+(function(){
+  var saved=parseInt(localStorage.getItem('painel-sidebar-w')||'',10);
+  if(saved>=180&&saved<=420) document.documentElement.style.setProperty('--sidebar-w',saved+'px');
+  var handle=document.querySelector('.sidebar-handle');
+  if(!handle) return;
+  handle.addEventListener('mousedown',function(e){
+    e.preventDefault();
+    function move(ev){
+      var w=Math.max(180,Math.min(420,ev.clientX));
+      document.documentElement.style.setProperty('--sidebar-w',w+'px');
+    }
+    function up(ev){
+      document.removeEventListener('mousemove',move);
+      document.removeEventListener('mouseup',up);
+      localStorage.setItem('painel-sidebar-w',String(Math.max(180,Math.min(420,ev.clientX))));
+    }
+    document.addEventListener('mousemove',move);
+    document.addEventListener('mouseup',up);
+  });
+  handle.addEventListener('dblclick',function(){
+    document.documentElement.style.removeProperty('--sidebar-w');
+    localStorage.removeItem('painel-sidebar-w');
+  });
+})();
+(function(){
+  if(localStorage.getItem('painel-sidebar-hidden')==='1') document.body.classList.add('sidebar-hidden');
+  var btn=document.querySelector('.sidebar-toggle');
+  if(!btn) return;
+  btn.addEventListener('click',function(){
+    var hidden=document.body.classList.toggle('sidebar-hidden');
+    localStorage.setItem('painel-sidebar-hidden',hidden?'1':'0');
+  });
+})();
+window.showAppModal=function(name,fallback,domain){
+  document.getElementById('appModalTitle').textContent=name+' não está instalado';
+  document.getElementById('appModalText').textContent='Não achei o '+name+' neste Mac. Quer baixar a versão oficial pra macOS?';
+  document.getElementById('appModalIcon').src='https://www.google.com/s2/favicons?domain='+encodeURIComponent(domain||'')+'&sz=128';
+  document.getElementById('appModalDownload').href=fallback;
+  document.getElementById('appModal').classList.add('open');
+};
+document.addEventListener('DOMContentLoaded',function(){
+document.getElementById('appModalClose').addEventListener('click',function(){document.getElementById('appModal').classList.remove('open');});
+document.getElementById('appModal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
+document.getElementById('appModalDownload').addEventListener('click',function(){document.getElementById('appModal').classList.remove('open');});
+});
+document.addEventListener('click',function(e){
+  var a=e.target.closest('a[href]');
+  if(!a) return;
+  var href=a.getAttribute('href')||'';
+  if(!/^(painel-app:|painel-chrome:|file:|vscode:|orca-panel:|obsidian:)/.test(href)) return;
+  var label=(a.textContent||'').trim().replace(/\s+/g,' ').slice(0,42);
+  var toast=document.getElementById('openToast');
+  document.getElementById('openToastText').textContent='Abrindo '+(label||'app')+'…';
+  toast.classList.add('show');
+  clearTimeout(window.__openToastTimer);
+  window.__openToastTimer=setTimeout(function(){toast.classList.remove('show');},2600);
+},true);
+(function(){
+  var KEY='painel-icon-overrides';
+  function overrides(){ try{return JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){return {};} }
+  function apply(){
+    var ov=overrides();
+    document.querySelectorAll('[data-icon-key]').forEach(function(el){
+      var url=ov[el.getAttribute('data-icon-key')];
+      if(url){ var img=el.querySelector('img'); if(img) img.src=url; }
+    });
+  }
+  var input=document.createElement('input');
+  input.type='file'; input.accept='image/*'; input.style.display='none';
+  document.body.appendChild(input);
+  var currentKey=null;
+  document.addEventListener('click',function(e){
+    if(e.target.closest('[data-color-key]')) return;
+    var el=e.target.closest('[data-icon-key]');
+    if(!el) return;
+    e.preventDefault(); e.stopPropagation();
+    currentKey=el.getAttribute('data-icon-key');
+    var dir=el.getAttribute('data-icon-path');
+    if(dir&&window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.panel){
+      window.webkit.messageHandlers.panel.postMessage('painel-icon-dir://set?path='+encodeURIComponent(dir));
+    }
+    setTimeout(function(){input.click();},80);
+  },true);
+  input.addEventListener('change',function(){
+    var file=input.files[0];
+    if(!file||!currentKey) return;
+    var reader=new FileReader();
+    reader.onload=function(){
+      var img=new Image();
+      img.onload=function(){
+        var canvas=document.createElement('canvas');
+        canvas.width=128; canvas.height=128;
+        var ctx=canvas.getContext('2d');
+        var scale=Math.max(128/img.width,128/img.height);
+        var w=img.width*scale,h=img.height*scale;
+        ctx.drawImage(img,(128-w)/2,(128-h)/2,w,h);
+        var ov=overrides();
+        ov[currentKey]=canvas.toDataURL('image/png');
+        localStorage.setItem(KEY,JSON.stringify(ov));
+        apply();
+      };
+      img.src=reader.result;
+    };
+    reader.readAsDataURL(file);
+    input.value='';
+  });
+  document.addEventListener('DOMContentLoaded',apply);
+  setTimeout(apply,300);
+})();
+(function(){
+  var KEY='painel-icon-colors';
+  function colors(){ try{return JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){return {};} }
+  function apply(){
+    var map=colors();
+    document.querySelectorAll('[data-icon-key]').forEach(function(el){
+      var color=map[el.getAttribute('data-icon-key')];
+      if(color) el.style.background=color;
+    });
+  }
+  var input=document.createElement('input');
+  input.type='color'; input.style.position='fixed'; input.style.width='1px'; input.style.height='1px'; input.style.opacity='0.01'; input.style.zIndex='200';
+  document.body.appendChild(input);
+  var currentKey=null;
+  document.addEventListener('click',function(e){
+    var dot=e.target.closest('[data-color-key]');
+    if(!dot) return;
+    e.preventDefault(); e.stopPropagation();
+    currentKey=dot.getAttribute('data-color-key');
+    input.value=colors()[currentKey]||'#eb7a3c';
+    var rect=dot.getBoundingClientRect();
+    input.style.left=rect.left+'px'; input.style.top=rect.bottom+'px';
+    if(input.showPicker){ try{input.showPicker();}catch(err){input.click();} } else input.click();
+  },true);
+  input.addEventListener('input',function(){
+    if(!currentKey) return;
+    var map=colors(); map[currentKey]=input.value;
+    localStorage.setItem(KEY,JSON.stringify(map));
+    apply();
+  });
+  document.addEventListener('DOMContentLoaded',apply);
+  setTimeout(apply,350);
+})();
+document.addEventListener('click',function(e){
+  var a=e.target.closest('a[href]');
+  if(!a) return;
+  var card=a.closest('[data-project]');
+  if(!card) return;
+  var name=card.getAttribute('data-project');
+  var map={};
+  try{ map=JSON.parse(localStorage.getItem('painel-project-clicks')||'{}'); }catch(err){}
+  map[name]=(map[name]||0)+1;
+  localStorage.setItem('painel-project-clicks',JSON.stringify(map));
+},true);
+(function(){
+  var KEY='painel-settings';
+  var defaults={notifications:true,autoUpdate:true,logs:true,auth:true};
+  function load(){ try{return Object.assign({},defaults,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){return Object.assign({},defaults);} }
+  function save(settings){
+    localStorage.setItem(KEY,JSON.stringify(settings));
+    if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.panel){
+      window.webkit.messageHandlers.panel.postMessage('painel-settings://save?json='+encodeURIComponent(JSON.stringify(settings)));
+    }
+    document.querySelectorAll('.notif-badge:not(#bellBadge)').forEach(function(b){b.style.display=settings.notifications?'':'none';});
+  }
+  function sync(){
+    var settings=load();
+    document.querySelectorAll('[data-setting]').forEach(function(input){input.checked=!!settings[input.getAttribute('data-setting')];});
+    document.querySelectorAll('.notif-badge:not(#bellBadge)').forEach(function(b){b.style.display=settings.notifications?'':'none';});
+  }
+  document.addEventListener('DOMContentLoaded',function(){
+    sync();
+    var modal=document.getElementById('settingsModal');
+    document.getElementById('openSettings').addEventListener('click',function(){sync();modal.classList.add('open');});
+    document.getElementById('closeSettings').addEventListener('click',function(){modal.classList.remove('open');});
+    modal.addEventListener('click',function(e){if(e.target===modal)modal.classList.remove('open');});
+    document.querySelectorAll('[data-setting]').forEach(function(input){
+      input.addEventListener('change',function(){
+        var settings=load();
+        settings[input.getAttribute('data-setting')]=input.checked;
+        save(settings);
+      });
+    });
+  });
+})();
+(function(){
+  var NOTIF_LIST=/*NOTIF_LIST*/[];
+  var DAY_SUMMARY=/*DAY_SUMMARY*/{};
+  document.addEventListener('DOMContentLoaded',function(){
+    var total=0;
+    try{ var counts=typeof NOTIF_COUNTS!=='undefined'?NOTIF_COUNTS:{}; Object.keys(counts).forEach(function(k){total+=counts[k]||0;}); }catch(e){}
+    var badge=document.getElementById('bellBadge');
+    if(total>0){badge.textContent=total;badge.style.display='grid';}
+    var list=document.getElementById('notifList');
+    list.innerHTML=NOTIF_LIST.length?NOTIF_LIST.map(function(n){
+      return '<div class="notif-item"><small>'+n.app+' · '+n.when+'</small><br><strong>'+n.title+'</strong>'+(n.body?'<p>'+n.body+'</p>':'')+'</div>';
+    }).join(''):'<div class="notif-item"><strong>Nenhuma notificação recente</strong><p>Quando um app de IA avisar, aparece aqui.</p></div>';
+    var modal=document.getElementById('notificationsModal');
+    document.getElementById('openNotifications').addEventListener('click',function(){modal.classList.add('open');});
+    document.getElementById('closeNotifications').addEventListener('click',function(){modal.classList.remove('open');});
+    modal.addEventListener('click',function(e){if(e.target===modal)modal.classList.remove('open');});
+    if(DAY_SUMMARY.event){document.getElementById('dayEvent').textContent=DAY_SUMMARY.event;document.getElementById('dayEventSub').textContent=DAY_SUMMARY.eventSub||'';}
+    else{document.getElementById('dayEvent').textContent='Nada próximo';document.getElementById('dayEventSub').textContent='Sem reunião nas próximas horas';}
+    if(DAY_SUMMARY.weather){document.getElementById('dayWeather').textContent=DAY_SUMMARY.weather;document.getElementById('dayWeatherSub').textContent=DAY_SUMMARY.weatherSub||'';}
+    else{
+      fetch('https://api.open-meteo.com/v1/forecast?latitude=-6.114&longitude=-38.206&current=temperature_2m,apparent_temperature,weather_code&timezone=America%2FFortaleza')
+        .then(function(r){return r.json();}).then(function(d){
+          var c=d.current;
+          document.getElementById('dayWeather').textContent=Math.round(c.temperature_2m)+'°C agora';
+          document.getElementById('dayWeatherSub').textContent='Sensação de '+Math.round(c.apparent_temperature)+'°C';
+        }).catch(function(){document.getElementById('dayWeather').textContent='Sem clima agora';});
+    }
+    window.devStarted=function(name,url){
+      document.querySelectorAll('.dev-toggle').forEach(function(btn){
+        if(btn.getAttribute('data-dev-name')!==name && !btn.classList.contains('loading')) return;
+        btn.classList.remove('loading');
+        btn.setAttribute('data-on','1');
+        btn.classList.add('dev-running');
+        btn.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>Parar';
+        btn.title=url||'Servidor rodando';
+        btn.classList.add('dev-running');
+        if(window.addLocalServer) window.addLocalServer(name,url);
+        if(window.addDevOpenButton) window.addDevOpenButton(btn,url);
+      });
+    };
+    window.devFailed=function(name){
+      document.querySelectorAll('.dev-toggle').forEach(function(btn){
+        if(btn.getAttribute('data-dev-name')!==name && !btn.classList.contains('loading')) return;
+        btn.classList.remove('loading','dev-running');
+        btn.setAttribute('data-on','0');
+        btn.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Dev';
+      });
+    };
+    document.querySelectorAll('.dev-toggle').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var on=btn.getAttribute('data-on')==='1';
+        if(on){
+          btn.setAttribute('data-on','0');
+          btn.classList.remove('dev-running');
+          btn.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Dev';
+          if(window.syncLocalRemoved) window.syncLocalRemoved(btn.getAttribute('data-dev-name'));
+        }else{
+          btn.classList.add('loading');
+          btn.innerHTML='<span class="spin"></span>Iniciando…';
+        }
+      });
+    });
+    var keys=['painel-settings','painel-icon-overrides','painel-icon-colors','painel-project-clicks'];
+    document.getElementById('exportBackup').addEventListener('click',function(){
+      var data={};
+      keys.forEach(function(k){data[k]=localStorage.getItem(k);});
+      var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+      var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='painel-preferencias.json';a.click();
+    });
+    document.getElementById('importBackup').addEventListener('click',function(){
+      var input=document.createElement('input');input.type='file';input.accept='application/json';
+      input.onchange=function(){
+        var file=input.files[0];if(!file)return;
+        file.text().then(function(text){
+          var data=JSON.parse(text);
+          keys.forEach(function(k){if(data[k]!=null)localStorage.setItem(k,data[k]);});
+          location.reload();
+        });
+      };
+      input.click();
+    });
+  });
+})();
+document.addEventListener('DOMContentLoaded',function(){
+  var modal=document.getElementById('rebuildModal');
+  document.querySelectorAll('a[href^="painel-rebuild:"]').forEach(function(a){
+    a.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();modal.classList.add('open');},true);
+  });
+  document.getElementById('cancelRebuild').addEventListener('click',function(){modal.classList.remove('open');});
+  modal.addEventListener('click',function(e){if(e.target===modal)modal.classList.remove('open');});
+  document.getElementById('confirmRebuild').addEventListener('click',function(){
+    modal.classList.remove('open');
+    if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.panel){
+      window.webkit.messageHandlers.panel.postMessage('painel-rebuild://run');
+    }else{
+      location.href='painel-rebuild://run';
+    }
+  });
+});
+(function(){
+  var LOCAL_SERVERS=window.LOCAL_SERVERS=/*LOCAL_SERVERS*/[];
+  document.addEventListener('DOMContentLoaded',function(){
+    document.getElementById('localCount').textContent=LOCAL_SERVERS.length;
+    var list=document.getElementById('localServersList');
+    list.innerHTML=LOCAL_SERVERS.length?LOCAL_SERVERS.map(function(server){
+      return '<div class="notif-item" data-local-port="'+server.port+'" style="display:flex;align-items:center;gap:12px"><a href="'+server.url+'" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;flex:1;min-width:0"><small>localhost:'+server.port+'</small><br><strong>'+server.name+'</strong><p>'+server.url+'</p></a><button class="btn stop-local" type="button" data-pid="'+server.pid+'" data-port="'+server.port+'" style="background:rgba(229,72,77,.14);color:#ff8589;border-color:rgba(229,72,77,.45);font-weight:800">Parar</button></div>';
+    }).join(''):'<div class="notif-item"><strong>Nenhum servidor rodando</strong><p>Usa o botão Dev num projeto pra subir um.</p></div>';
+    var modal=document.getElementById('localServersModal');
+    document.getElementById('openLocalServers').addEventListener('click',function(){modal.classList.add('open');});
+    document.getElementById('closeLocalServers').addEventListener('click',function(){modal.classList.remove('open');});
+    list.addEventListener('click',function(e){
+      var btn=e.target.closest('.stop-local');
+      if(!btn) return;
+      e.preventDefault();
+      var pid=btn.getAttribute('data-pid');
+      var port=btn.getAttribute('data-port');
+      btn.disabled=true; btn.textContent='Parando…';
+      if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.panel){
+        window.webkit.messageHandlers.panel.postMessage('painel-local-stop://stop?pid='+encodeURIComponent(pid||'')+'&port='+encodeURIComponent(port||''));
+      }
+      setTimeout(function(){
+        var item=btn.closest('[data-local-port]');
+        var serverName=item?item.querySelector('strong').textContent:'';
+        if(item) item.remove();
+        document.querySelectorAll('.dev-toggle').forEach(function(cardBtn){
+          var cardName=(cardBtn.getAttribute('data-dev-name')||'').toLowerCase();
+          if(serverName && (cardName===serverName.toLowerCase() || cardName.indexOf(serverName.toLowerCase())!==-1)){
+            window.syncDevStopped(cardBtn.getAttribute('data-dev-name'));
+          }
+        });
+        var remaining=list.querySelectorAll('[data-local-port]').length;
+        document.getElementById('localCount').textContent=remaining;
+        if(!remaining) list.innerHTML='<div class="notif-item"><strong>Nenhum servidor rodando</strong><p>Usa o botão Dev num projeto pra subir um.</p></div>';
+      },700);
+    });
+    modal.addEventListener('click',function(e){if(e.target===modal)modal.classList.remove('open');});
+  });
+})();
+(function(){
+  function markRunningDev(){
+    var servers=[];
+    try{ servers=window.LOCAL_SERVERS||[]; }catch(e){}
+    document.querySelectorAll('.dev-toggle').forEach(function(btn){
+      var name=(btn.getAttribute('data-dev-name')||'').toLowerCase();
+      var path=(btn.getAttribute('data-dev-path')||'').toLowerCase();
+      var running=servers.some(function(server){
+        var serverName=(server.name||'').toLowerCase();
+        return serverName===name || path.endsWith('/'+serverName) || name.indexOf(serverName)!==-1;
+      });
+      if(running){
+        btn.setAttribute('data-on','1');
+        btn.classList.add('dev-running');
+        btn.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>Parar';
+      }
+    });
+  }
+  document.addEventListener('DOMContentLoaded',function(){ setTimeout(markRunningDev,50); });
+})();
+window.syncDevStopped=function(name){
+  document.querySelectorAll('.dev-toggle').forEach(function(btn){
+    if(name && btn.getAttribute('data-dev-name')!==name) return;
+    btn.classList.remove('loading','dev-running');
+    btn.setAttribute('data-on','0');
+    btn.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Dev';
+    var open=btn.parentElement.querySelector('.dev-open'); if(open) open.remove();
+  });
+};
+window.syncLocalRemoved=function(name){
+  var list=document.getElementById('localServersList');
+  if(!list) return;
+  list.querySelectorAll('[data-local-port]').forEach(function(item){
+    if(!name || item.textContent.toLowerCase().indexOf(name.toLowerCase())!==-1) item.remove();
+  });
+  var remaining=list.querySelectorAll('[data-local-port]').length;
+  var count=document.getElementById('localCount');
+  if(count) count.textContent=remaining;
+  if(!remaining) list.innerHTML='<div class="notif-item"><strong>Nenhum servidor rodando</strong><p>Usa o botão Dev num projeto pra subir um.</p></div>';
+};
+window.addLocalServer=function(name,url){
+  var list=document.getElementById('localServersList');
+  if(!list||!url) return;
+  var port=(url.match(/:(\d+)/)||[])[1]||'';
+  if(list.querySelector('[data-local-port="'+port+'"]')) return;
+  var empty=list.querySelector('.notif-item:not([data-local-port])');
+  if(empty) empty.remove();
+  var item=document.createElement('div');
+  item.className='notif-item new-server';
+  item.setAttribute('data-local-port',port);
+  item.style.cssText='display:flex;align-items:center;gap:12px';
+  item.innerHTML='<a href="'+url+'" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;flex:1;min-width:0"><small>localhost:'+port+'</small><br><strong>'+name+'</strong><p>'+url+'</p></a><a class="btn" href="'+url+'" target="_blank" rel="noopener" title="Abrir no Chrome" aria-label="Abrir no Chrome" style="background:rgba(235,122,60,.16);color:#f4a261;border-color:rgba(235,122,60,.5)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4L10 14"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg></a><button class="btn stop-local" type="button" data-pid="" data-port="'+port+'" style="background:rgba(229,72,77,.14);color:#ff8589;border-color:rgba(229,72,77,.45);font-weight:800">Parar</button>';
+  list.prepend(item);
+  document.getElementById('localCount').textContent=list.querySelectorAll('[data-local-port]').length;
+};
+window.refreshLocalServers=function(servers){
+  var list=document.getElementById('localServersList');
+  if(!list) return;
+  window.LOCAL_SERVERS=servers||[];
+  list.innerHTML=servers&&servers.length?servers.map(function(server){
+    return '<div class="notif-item" data-local-port="'+server.port+'" style="display:flex;align-items:center;gap:12px"><a href="'+server.url+'" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;flex:1;min-width:0"><small>localhost:'+server.port+'</small><br><strong>'+server.name+'</strong><p>'+server.url+'</p></a><a class="btn" href="'+server.url+'" target="_blank" rel="noopener" title="Abrir no Chrome" aria-label="Abrir no Chrome" style="background:rgba(235,122,60,.16);color:#f4a261;border-color:rgba(235,122,60,.5)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4L10 14"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg></a><button class="btn stop-local" type="button" data-pid="'+server.pid+'" data-port="'+server.port+'" style="background:rgba(229,72,77,.14);color:#ff8589;border-color:rgba(229,72,77,.45);font-weight:800">Parar</button></div>';
+  }).join(''):'<div class="notif-item"><strong>Nenhum servidor rodando</strong><p>Usa o botão Dev num projeto pra subir um.</p></div>';
+  document.getElementById('localCount').textContent=servers?servers.length:0;
+  var btn=document.getElementById('refreshLocalServersBtn');
+  if(btn){btn.disabled=false;btn.textContent='Atualizar lista';}
+};
+document.addEventListener('DOMContentLoaded',function(){
+  var btn=document.getElementById('refreshLocalServersBtn');
+  if(btn) btn.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation();
+    btn.disabled=true;btn.textContent='Atualizando…';
+    if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.panel){
+      window.webkit.messageHandlers.panel.postMessage('painel-local-refresh://refresh');
+    }
+    setTimeout(function(){btn.disabled=false;btn.textContent='Atualizar lista';},4000);
+  });
+});
+window.addDevOpenButton=function(btn,url){
+  if(!btn||!url||btn.parentElement.querySelector('.dev-open')) return;
+  var link=document.createElement('a');
+  link.className='btn dev-open';
+  link.href=url; link.target='_blank'; link.rel='noopener';
+  link.title='Abrir no Chrome'; link.setAttribute('aria-label','Abrir no Chrome');
+  link.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4L10 14"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>';
+  btn.after(link);
+};
+document.addEventListener('DOMContentLoaded',function(){
+  setTimeout(function(){
+    var servers=window.LOCAL_SERVERS||[];
+    document.querySelectorAll('.dev-toggle.dev-running').forEach(function(btn){
+      var name=(btn.getAttribute('data-dev-name')||'').toLowerCase();
+      var server=servers.find(function(item){return name.indexOf((item.name||'').toLowerCase())!==-1;});
+      if(server) window.addDevOpenButton(btn,server.url);
+    });
+  },100);
+});
+(function(){
+  var pendingWorkspace=null;
+  document.addEventListener('click',function(e){
+    var link=e.target.closest('a[href^="painel-workspace:"]');
+    if(!link) return;
+    e.preventDefault(); e.stopPropagation();
+    pendingWorkspace=link.getAttribute('href');
+    var card=link.closest('.card');
+    var title=card?card.querySelector('h3,h4,strong'):'';
+    document.getElementById('workspaceModalTitle').textContent='Abrir workspace'+(title?' de '+title.textContent.trim():'')+'?';
+    document.getElementById('workspaceModal').classList.add('open');
+  },true);
+  document.addEventListener('DOMContentLoaded',function(){
+    var modal=document.getElementById('workspaceModal');
+    document.getElementById('workspaceCancel').addEventListener('click',function(){modal.classList.remove('open');pendingWorkspace=null;});
+    modal.addEventListener('click',function(e){if(e.target===modal){modal.classList.remove('open');pendingWorkspace=null;}});
+    document.getElementById('workspaceConfirm').addEventListener('click',function(){
+      modal.classList.remove('open');
+      if(pendingWorkspace && window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.panel){
+        window.webkit.messageHandlers.panel.postMessage(pendingWorkspace);
+      }
+      pendingWorkspace=null;
+    });
+  });
+})();
+document.addEventListener('DOMContentLoaded',function(){
+  var saved={}; try{saved=JSON.parse(localStorage.getItem('painel-folders')||'{}');}catch(e){}
+  ['folderProjects','folderWork','folderDocs'].forEach(function(id){
+    var input=document.getElementById(id); if(!input) return;
+    input.value=saved[id]||'';
+    input.addEventListener('change',function(){
+      saved[id]=input.value.trim();
+      localStorage.setItem('painel-folders',JSON.stringify(saved));
+    });
+  });
+});
+</script>
+<div id="painel-loading"><div class="box"><div class="spin"></div><strong id="painel-loading-title">Carregando…</strong><span id="painel-loading-sub"></span></div></div>
+<script>
+document.addEventListener('click',function(e){
+  var a=e.target.closest('a[href]'); if(!a) return;
+  var href=a.getAttribute('href')||'';
+  var t=document.getElementById('painel-loading-title'), sub=document.getElementById('painel-loading-sub');
+  if(href.indexOf('painel-rebuild:')===0){ t.textContent='Recompilando o app…'; sub.textContent='O painel fecha e reabre sozinho em alguns segundos.'; }
+  else if(href.indexOf('painel-update:')===0){ t.textContent='Atualizando a lista…'; sub.textContent='Procurando projetos novos nas tuas pastas.'; }
+  else return;
+  document.getElementById('painel-loading').classList.add('on');
+},true);
+</script>
+<div class="app-modal" id="appModal"><div class="app-modal-card"><img id="appModalIcon" alt=""><h3 id="appModalTitle"></h3><p id="appModalText"></p><div class="app-modal-actions"><a class="btn primary" id="appModalDownload" href="#">Baixar pra Mac</a><button class="btn" id="appModalClose" type="button">Agora não</button></div></div></div>
+<div class="open-toast" id="openToast"><span class="spin"></span><span id="openToastText">Abrindo…</span></div>
+<div class="settings-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="settings-card">
+      <h3 id="settingsTitle">Configurações</h3>
+      <p>Preferências do HubWork neste Mac.</p>
+      <div class="setting-row"><div><strong>Notificações dos apps de IA e Google Chat</strong><span>Mostrar badges com a quantidade pendente</span></div><label class="switch"><input type="checkbox" data-setting="notifications"><i></i></label></div>
+      <div class="setting-row"><div><strong>Atualizações automáticas</strong><span>Atualizar projetos, logos e perfis ao abrir</span></div><label class="switch"><input type="checkbox" data-setting="autoUpdate"><i></i></label></div>
+      <div class="setting-row"><div><strong>Logs de diagnóstico</strong><span>Salvar em ~/Documents/HubWork/Logs</span></div><label class="switch"><input type="checkbox" data-setting="logs"><i></i></label></div>
+      <div class="setting-row"><div><strong>Senha / Touch ID ao abrir</strong><span>Exigir autenticação antes de mostrar o painel</span></div><label class="switch"><input type="checkbox" data-setting="auth"><i></i></label></div>
+      <div class="setting-row" style="align-items:flex-start;flex-direction:column;gap:10px"><div><strong>Pastas principais</strong><span>Onde o HubWork procura projetos e arquivos</span></div><div style="display:grid;gap:8px;width:100%"><input class="folder-input" id="folderProjects" placeholder="~/projetos" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text)"><input class="folder-input" id="folderWork" placeholder="~/trabalho" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text)"><input class="folder-input" id="folderDocs" placeholder="~/Documents" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text)"></div></div>
+      <div class="setting-row"><div><strong>Backup das preferências</strong><span>Ícones, cores, cliques e configurações</span></div><div style="display:flex;gap:6px"><button class="btn" id="exportBackup" type="button">Exportar</button><button class="btn" id="importBackup" type="button">Importar</button></div></div>
+      <div class="settings-actions"><button class="btn" id="closeSettings" type="button">Fechar</button></div>
+    </div>
+  </div>
+<div class="settings-backdrop" id="notificationsModal" role="dialog" aria-modal="true">
+    <div class="settings-card" style="width:min(560px,100%)">
+      <h3>Notificações</h3>
+      <p>Recentes dos apps de IA e do Google Chat neste Mac.</p>
+      <div class="notif-list" id="notifList"></div>
+      <div class="settings-actions"><button class="btn" id="closeNotifications" type="button">Fechar</button></div>
+    </div>
+  </div>
+<div class="settings-backdrop" id="rebuildModal" role="dialog" aria-modal="true">
+    <div class="settings-card" style="width:min(420px,100%);text-align:center">
+      <div style="width:56px;height:56px;margin:0 auto 14px;border-radius:16px;background:rgba(235,122,60,.16);color:#eb7a3c;display:grid;place-items:center">
+        <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/></svg>
+      </div>
+      <h3>Recompilar o app?</h3>
+      <p>O painel fecha, compila a versão nova e abre de novo sozinho. Leva alguns segundos.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px">
+        <button class="btn" id="cancelRebuild" type="button">Agora não</button>
+        <button class="btn" id="confirmRebuild" type="button" style="background:#eb7a3c;color:#1c1c1f;border-color:#eb7a3c;font-weight:800">Recompilar</button>
+      </div>
+    </div>
+  </div>
+<div class="settings-backdrop" id="localServersModal" role="dialog" aria-modal="true">
+    <div class="settings-card" style="width:min(560px,100%)">
+      <h3>Servidores localhost</h3>
+      <p>Projetos rodando agora neste Mac. Clica pra abrir no Chrome.</p>
+      <div class="notif-list" id="localServersList"></div>
+      <div class="settings-actions"><button class="btn" id="refreshLocalServersBtn" type="button" style="background:rgba(235,122,60,.16);color:#f4a261;border-color:rgba(235,122,60,.5);font-weight:800">Atualizar lista</button><button class="btn" id="closeLocalServers" type="button">Fechar</button></div>
+    </div>
+  </div>
+<div class="settings-backdrop" id="workspaceModal" role="dialog" aria-modal="true">
+    <div class="settings-card" style="width:min(440px,100%);text-align:center">
+      <div style="width:56px;height:56px;margin:0 auto 14px;border-radius:16px;background:rgba(235,122,60,.16);display:grid;place-items:center;color:#eb7a3c"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+      <h3 id="workspaceModalTitle">Abrir workspace?</h3>
+      <p>Vai abrir a pasta, o Cursor, o Orca e o site do projeto.</p>
+      <div class="settings-actions" style="justify-content:center"><button class="btn" id="workspaceCancel" type="button">Agora não</button><button class="btn" id="workspaceConfirm" type="button" style="background:#eb7a3c;color:#1c1c1f;border-color:#eb7a3c;font-weight:800">Abrir workspace</button></div>
+    </div>
+  </div>
+</body>
+</html>

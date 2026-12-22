@@ -1,0 +1,40 @@
+# HubWork
+
+Sua central de trabalho no macOS: projetos, apps, perfis do Chrome, servidores localhost, notificações e resumo do dia num app desktop nativo (Swift + WebKit).
+
+![HubWork — projetos](docs/screenshots/projetos.svg)
+
+![HubWork — apps](docs/screenshots/apps.svg)
+
+## O que ele faz
+
+- Cards de projetos com Pasta, Cursor, Orca, Site, Workspace e servidor Dev
+- Botão Dev procura `package.json` com script `dev`, sobe o servidor e mostra Parar + abrir no Chrome
+- Lista de servidores localhost rodando, com porta, atualizar e parar
+- Aba de apps do dia a dia e apps de IA, com badges de notificação
+- Perfis do Chrome com favoritos, busca e abertura no perfil certo
+- Central de notificações, resumo do dia, configurações e backup de preferências
+- Login opcional com Touch ID/senha do Mac
+
+## Como usar
+
+1. Edite os projetos de exemplo em `painel.html` (array `SECTIONS`) com suas pastas.
+2. Compile o app:
+
+```bash
+./build.sh
+open ~/Desktop/HubWork.app
+```
+
+3. Na primeira abertura, conceda Acesso Total ao Disco ao HubWork se quiser perfis/favoritos do Chrome e notificações.
+
+## Personalização
+
+- Projetos: array `SECTIONS` em `painel.html`
+- Apps: arrays `AI_APPS` e `DAILY_APPS`
+- Ícones e cores: clique no ícone do card e na bolinha de cor
+- Preferências: botão Configurações dentro do app
+
+## Licença
+
+MIT
