@@ -555,14 +555,15 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSWind
         task.arguments = ["-readonly", db, "SELECT app.identifier, COUNT(*) FROM record JOIN app ON record.app_id = app.app_id GROUP BY app.identifier;"]
         let pipe = Pipe()
         task.standardOutput = pipe
-        task.standardError = Pipe()
+        let errPipe = Pipe(); task.standardError = errPipe
         var counts: [String: Int] = [:]
         do {
             try task.run()
             let data = pipe.fileHandleForReading.readDataToEndOfFile()
             task.waitUntilExit()
             let output = String(data: data, encoding: .utf8) ?? ""
-            if panelSettings()["logs"] != false { try? output.write(toFile: logPath("painel-notif.log"), atomically: true, encoding: .utf8) }
+            let errText = String(data: errPipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+            if panelSettings()["logs"] != false { try? (output + errText).write(toFile: logPath("painel-notif.log"), atomically: true, encoding: .utf8) }
             let mapping = ["claude": "Claude", "chatgpt": "ChatGPT", "openai": "ChatGPT", "muse": "Muse", "orca": "Orca", "google.chat": "Google Chat", "chat.google": "Google Chat", "mdpkiolbdkhdjpekfbkbmhigcaggjagi": "Google Chat"]
             for line in output.split(separator: "\n") {
                 let parts = line.split(separator: "|")
