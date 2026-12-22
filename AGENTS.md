@@ -1,0 +1,22 @@
+# Instruções para IA montar o HubWork
+
+Você está montando o HubWork, um app desktop nativo para macOS (Swift + WebKit).
+
+## Passo a passo
+
+1. Pergunte ao usuário: pastas de projetos, apps que ele usa, cidade para o clima e se quer Touch ID ao abrir.
+2. Edite `painel.html`:
+   - `SECTIONS`: projetos reais do usuário, com `name`, `tag`, `desc`, `path` usando `~/` e `site` quando houver.
+   - `AI_APPS` e `DAILY_APPS`: apps que ele usa, com nome exato no Mac e domínio para o ícone.
+   - Nunca invente projeto, pasta ou dado pessoal. Use só o que o usuário confirmar.
+3. Confira a sintaxe do JavaScript antes de compilar.
+4. Compile com `./build.sh` e abra `~/Desktop/HubWork.app`.
+5. Na primeira abertura, oriente conceder Acesso Total ao Disco ao HubWork para perfis/favoritos do Chrome e notificações.
+6. Teste: abrir pasta, Cursor, Orca, site, Workspace, Dev, lista de localhost, aba Apps e aba Perfis.
+7. Se algo falhar, leia os logs em `~/Documents/HubWork/Logs` antes de mudar código.
+
+## Regras
+
+- Não suba dados pessoais do usuário para repositório público.
+- Não recrie o app do zero para corrigir detalhe; ajuste o trecho necessário.
+- Mantenha o visual escuro com laranja, ícones reais e cards sem aperto.

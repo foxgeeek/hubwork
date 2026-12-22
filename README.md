@@ -18,6 +18,10 @@ Sua central de trabalho no macOS: projetos, apps, perfis do Chrome, servidores l
 - Central de notificações, resumo do dia, configurações e backup de preferências
 - Login opcional com Touch ID/senha do Mac
 
+## Montar com uma IA
+
+Baixe o repo e peça para sua IA seguir o [AGENTS.md](AGENTS.md): ela pergunta suas pastas/apps, preenche os dados e compila o app.
+
 ## Como usar
 
 1. Edite os projetos de exemplo em `painel.html` (array `SECTIONS`) com suas pastas.
