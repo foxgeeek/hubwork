@@ -450,6 +450,17 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSWind
             try? task.run()
             return
         }
+        if scheme == "painel-refresh" {
+            if let resourcePath = Bundle.main.resourcePath {
+                let index = URL(fileURLWithPath: resourcePath).appendingPathComponent("painel.html")
+                let render = URL(fileURLWithPath: resourcePath).appendingPathComponent("painel-render.html")
+                if let current = try? String(contentsOf: index, encoding: .utf8) {
+                    try? injectNotifications(into: injectChromeProfiles(into: current)).write(to: render, atomically: true, encoding: .utf8)
+                }
+                webView.loadFileURL(render, allowingReadAccessTo: URL(fileURLWithPath: resourcePath))
+            }
+            return
+        }
         if scheme == "painel-update" {
             updateProjectList()
             return

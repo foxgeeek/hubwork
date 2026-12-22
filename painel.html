@@ -940,7 +940,7 @@ document.addEventListener('click',function(e){
         file.text().then(function(text){
           var data=JSON.parse(text);
           keys.forEach(function(k){if(data[k]!=null)localStorage.setItem(k,data[k]);});
-          location.reload();
+          if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.panel){window.webkit.messageHandlers.panel.postMessage('painel-refresh://now');}else{location.reload();}
         });
       };
       input.click();
@@ -1257,6 +1257,29 @@ document.addEventListener('click',function(e){
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',decorate); else decorate();
   setTimeout(decorate,300); ['tabProjetos','tabApps','tabChrome'].forEach(function(id){var el=document.getElementById(id); if(el)el.addEventListener('click',function(){setTimeout(decorate,50)});});
+})();
+</script>
+
+<script>
+(function(){
+  try{
+    var saved=JSON.parse(sessionStorage.getItem('painel-restore')||'null');
+    if(saved){
+      sessionStorage.removeItem('painel-restore');
+      setTimeout(function(){
+        var tab=document.getElementById(saved.tab); if(tab)tab.click();
+        var main=document.querySelector('.main'); if(main)main.scrollTop=saved.scroll||0;
+      },350);
+    }
+  }catch(e){}
+  setInterval(function(){
+    try{
+      var active=document.querySelector('.tabs button.on');
+      var main=document.querySelector('.main');
+      sessionStorage.setItem('painel-restore',JSON.stringify({tab:active?active.id:'tabProjetos',scroll:main?main.scrollTop:0}));
+    }catch(e){}
+    location.reload();
+  },15000);
 })();
 </script>
 </body>
