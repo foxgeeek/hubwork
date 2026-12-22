@@ -1224,12 +1224,12 @@ document.addEventListener('click',function(e){
     document.querySelectorAll('[data-pin-key]').forEach(function(el){
       if(el.querySelector(':scope > .pin-btn'))return;
       var b=document.createElement('button'); b.type='button'; b.className='pin-btn'; b.title='Pinar no topo'; b.setAttribute('aria-label','Pinar no topo'); b.innerHTML=pinIcon();
-      b.addEventListener('click',function(e){
+      b.addEventListener('click',function(e){ e.preventDefault(); e.stopImmediatePropagation();
         e.preventDefault(); e.stopPropagation();
         var pins=load(), key=el.getAttribute('data-pin-key');
         if(pins[key])delete pins[key]; else pins[key]=Date.now();
         save(pins); apply();
-      });
+      },true);
       el.appendChild(b);
     });
     apply();
