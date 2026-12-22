@@ -2,9 +2,9 @@
 
 Sua central de trabalho no macOS: projetos, apps, perfis do Chrome, servidores localhost, notificações e resumo do dia num app desktop nativo (Swift + WebKit).
 
-![HubWork — projetos](docs/screenshots/projetos.svg)
+![HubWork — projetos](docs/screenshots/hubwork-projetos-v2.png)
 
-![HubWork — apps](docs/screenshots/apps.svg)
+![HubWork — apps](docs/screenshots/hubwork-apps-v4.png)
 
 ## O que ele faz
 
