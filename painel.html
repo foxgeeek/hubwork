@@ -1197,8 +1197,8 @@ document.addEventListener('click',function(e){
       <h3>Recompilar o app?</h3>
       <p>O painel fecha, compila a versão nova e abre de novo sozinho. Leva alguns segundos.</p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px">
-        <button class="btn" id="cancelRebuild" type="button">Agora não</button>
-        <button class="btn" id="confirmRebuild" type="button" onclick="window.webkit.messageHandlers.panel.postMessage('painel-rebuild://run')" style="background:#eb7a3c;color:#1c1c1f;border-color:#eb7a3c;font-weight:800">Recompilar</button>
+        <button class="btn" id="cancelRebuild" type="button" onclick="event.preventDefault();event.stopPropagation();document.getElementById('rebuildModal').classList.remove('open');return false;">Agora não</button>
+        <button class="btn" id="confirmRebuild" type="button" style="background:#eb7a3c;color:#1c1c1f;border-color:#eb7a3c;font-weight:800">Recompilar</button>
       </div>
     </div>
   </div>
