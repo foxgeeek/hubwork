@@ -524,8 +524,8 @@ function applySearch(){
   document.querySelectorAll("[data-section]").forEach(function(sec){
     var secVisible = 0;
     sec.querySelectorAll(".card").forEach(function(card){
-      var pins=[]; try{pins=JSON.parse(localStorage.getItem('painel-pins')||'[]');}catch(e){}
-      var filterHit = activeFilter==='all' || (activeFilter==='pinned' && pins.indexOf(card.getAttribute('data-project'))!==-1) || (activeFilter==='git' && card.getAttribute('data-git-dirty')==='1') || (activeFilter.indexOf('sec:')===0 && card.getAttribute('data-section-title')===activeFilter.slice(4));
+      var pins={}; try{pins=JSON.parse(localStorage.getItem('painel-pins')||'{}');}catch(e){}
+      var filterHit = activeFilter==='all' || (activeFilter==='pinned' && !!pins['projeto:'+card.getAttribute('data-project')]) || (activeFilter==='git' && card.getAttribute('data-git-dirty')==='1') || (activeFilter.indexOf('sec:')===0 && card.getAttribute('data-section-title')===activeFilter.slice(4));
       var hit = filterHit && (!q || norm(card.getAttribute("data-search")).indexOf(q) !== -1);
       card.style.display = hit ? "" : "none";
       if(hit){ secVisible++; visible++; }
