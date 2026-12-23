@@ -480,11 +480,11 @@ SECTIONS.forEach(function(sec){ sec.items.sort(function(a,b){return a.name.local
       '<div class="actions">' +
         '<a class="btn" href="file://'+esc(full)+'">'+ICONS.folder+'Pasta</a>' +
         (CODE_PROJECTS[it.path]!==false?'<a class="btn" href="cursor://file'+esc(full)+'">':'') + (CODE_PROJECTS[it.path]!==false?'<img src="https://www.google.com/s2/favicons?domain=cursor.com&sz=64" alt="" style="width:16px;height:16px;border-radius:4px">Cursor</a>':'') +
-        (CODE_PROJECTS[it.path]!==false?'<a class="btn" href="orca-panel://open?path='+encodeURIComponent(full)+'">'+ICONS.orca+'Orca</a>':'') +
+        '<a class="btn" href="orca-panel://open?path='+encodeURIComponent(full)+'">'+ICONS.orca+'Orca</a>' +
         (it.app ? '<a class="btn primary" href="painel-app://open?name='+encodeURIComponent(it.app)+'"><span class="ic">'+ICONS.globe+'</span>Abrir app</a>' : '') +
         (it.site ? '<a class="btn" href="'+esc(it.site)+'" target="_blank" rel="noopener">'+ICONS.globe+'Site</a>' : '') +
         (it.obsidian ? '<a class="btn" href="obsidian://open">'+ICONS.gem+'Obsidian</a>' : '') +
-        (CODE_PROJECTS[it.path]!==false?'<a class="btn" href="painel-workspace://open?path='+encodeURIComponent(full)+(it.site?'&site='+encodeURIComponent(it.site):'')+'">':'') + (CODE_PROJECTS[it.path]!==false?'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>Workspace</a>':'') +
+        '<a class="btn" href="painel-workspace://open?path='+encodeURIComponent(full)+(it.site?'&site='+encodeURIComponent(it.site):'')+'"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>Workspace</a>' +
         (CODE_PROJECTS[it.path]!==false?'<a class="btn dev-toggle" data-dev-path="'+esc(full)+'" data-dev-name="'+esc(it.name)+'" href="painel-dev://toggle?path='+encodeURIComponent(full)+'&name='+encodeURIComponent(it.name)+'"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Dev</a>':'') +
       '</div>' + quickLinks(it) + '</article>';
   });
