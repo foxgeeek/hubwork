@@ -977,6 +977,9 @@ document.addEventListener('DOMContentLoaded',function(){
   modal.addEventListener('click',function(e){if(e.target===modal)modal.classList.remove('open');});
   document.getElementById('confirmRebuild').addEventListener('click',function(){
     modal.classList.remove('open');
+    var t=document.getElementById('painel-loading-title'),sub=document.getElementById('painel-loading-sub');
+    if(t)t.textContent='Recompilando o app…'; if(sub)sub.textContent='O painel fecha e reabre sozinho em alguns segundos.';
+    document.getElementById('painel-loading').classList.add('on');
     if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.panel){
       window.webkit.messageHandlers.panel.postMessage('painel-rebuild://run');
     }else{
