@@ -663,6 +663,32 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSWind
             semaphore.signal()
         }
         _ = semaphore.wait(timeout: .now() + 2)
+        var gitStatus: [String: [String: Any]] = [:]
+        if html.contains("/*GIT_STATUS*/") {
+            var seenPaths = Set<String>()
+            if let pathRegex = try? NSRegularExpression(pattern: "path:\"(~/[^\"]+)\"") {
+                for match in pathRegex.matches(in: html, range: NSRange(html.startIndex..., in: html)) {
+                    guard let r = Range(match.range(at: 1), in: html) else { continue }
+                    let rel = String(html[r])
+                    if seenPaths.contains(rel) { continue }
+                    seenPaths.insert(rel)
+                    let full = home + String(rel.dropFirst())
+                    guard FileManager.default.fileExists(atPath: full + "/.git") else { continue }
+                    func git(_ args: [String]) -> String {
+                        let t = Process(); t.executableURL = URL(fileURLWithPath: "/usr/bin/git")
+                        t.arguments = ["-C", full] + args
+                        let p = Pipe(); t.standardOutput = p; t.standardError = Pipe()
+                        guard (try? t.run()) != nil else { return "" }
+                        let d = p.fileHandleForReading.readDataToEndOfFile(); t.waitUntilExit()
+                        return String(data: d, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                    }
+                    let branch = git(["branch", "--show-current"])
+                    let dirtyText = git(["status", "--porcelain"])
+                    let dirty = dirtyText.isEmpty ? 0 : dirtyText.split(separator: "\n").count
+                    gitStatus[rel] = ["branch": branch.isEmpty ? "HEAD" : branch, "dirty": dirty]
+                }
+            }
+        }
         var result = html
         if let listData = try? JSONSerialization.data(withJSONObject: notifList),
            let listJSON = String(data: listData, encoding: .utf8),
@@ -679,6 +705,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSWind
            let regex = try? NSRegularExpression(pattern: "/\\*DAY_SUMMARY\\*/\\{.*?\\}(?=;)", options: [.dotMatchesLineSeparators]) {
             result = regex.stringByReplacingMatches(in: result, range: NSRange(result.startIndex..., in: result), withTemplate: NSRegularExpression.escapedTemplate(for: dayJSON))
         }
+        if let gitData = try? JSONSerialization.data(withJSONObject: gitStatus), let gitJSON = String(data: gitData, encoding: .utf8) { result = result.replacingOccurrences(of: "/*GIT_STATUS*/{}", with: gitJSON) }
         guard let jsonData = try? JSONSerialization.data(withJSONObject: counts),
               let json = String(data: jsonData, encoding: .utf8),
               let regex = try? NSRegularExpression(pattern: "/\\*NOTIF_COUNTS\\*/\\{.*?\\}(?=;)", options: [.dotMatchesLineSeparators]) else { return result }

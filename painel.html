@@ -299,6 +299,8 @@
   .settings-card .btn{min-height:0;padding:11px 14px;flex-direction:row}
   @keyframes painel-spin{to{transform:rotate(360deg)}}
   .spinning svg{animation:painel-spin .8s linear infinite}
+  .git-badge{display:inline-flex;align-items:center;gap:5px;margin-top:8px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--muted);font-size:11px;font-weight:700}
+  .git-badge.dirty{color:#f4a261;border-color:rgba(244,162,97,.45)}
 </style>
 </head>
 <body>
@@ -457,6 +459,7 @@ SECTIONS.forEach(function(sec){ sec.items.sort(function(a,b){return a.name.local
   secHtml += '<section id="'+sec.id+'" data-section="'+sec.id+'">' +
     '<div class="sec-head"><h2>'+esc(sec.title)+'</h2><span class="rule"></span><span class="n">'+sec.items.length+'</span></div>' +
     '<div class="grid">';
+  var GIT_STATUS=/*GIT_STATUS*/{};
   sec.items.forEach(function(it){
     var full = expand(it.path);
     var c = COLORS[colorIdx++ % COLORS.length];
@@ -466,7 +469,7 @@ SECTIONS.forEach(function(sec){ sec.items.sort(function(a,b){return a.name.local
         '<div class="initials" data-icon-key="'+esc(it.name)+'" data-icon-path="'+esc(it.path||'')+'" title="Clique pra trocar o ícone" style="background:'+c[0]+';color:'+c[1]+';cursor:pointer" aria-hidden="true">'+'<img src="'+(it.icon||fallbackIcon(it.name,c))+'" alt="">'+'<span class="icon-color" data-color-key="'+esc(it.name)+'" title="Cor de fundo do ícone"></span>'+'</div>' +
         '<div><h3>'+esc(it.name)+'</h3><div class="tag">'+esc(it.tag)+'</div></div>' +
       '</div>' +
-      '<p class="desc">'+esc(it.desc)+'</p>' +
+      '<p class="desc">'+esc(it.desc)+'</p>' + (GIT_STATUS[it.path]?'<span class="git-badge'+(GIT_STATUS[it.path].dirty?' dirty':'')+'">⎇ '+esc(GIT_STATUS[it.path].branch)+(GIT_STATUS[it.path].dirty?' · '+GIT_STATUS[it.path].dirty+' alteraç'+(GIT_STATUS[it.path].dirty>1?'ões':'ão'):' · limpo')+'</span>':'') +
       '<div class="path"><span title="'+esc(full)+'">'+esc(it.path)+'</span>' +
         '<button class="copy" type="button" data-copy="'+esc(full)+'" aria-label="Copiar caminho de '+esc(it.name)+'" title="Copiar caminho">'+ICONS.copy+'</button></div>' +
       '<div class="actions">' +
