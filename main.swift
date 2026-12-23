@@ -198,7 +198,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSWind
                 else if line.hasPrefix("n") {
                     let value = String(line.dropFirst())
                     guard let port = value.split(separator: ":").last.map(String.init),
-                          Int(port) != nil, !seenPorts.contains(port) else { continue }
+                          Int(port) != nil, !seenPorts.contains(port),
+                          !["3306","3307","5000","5432","5433","6379","7000","9000","9001","27017"].contains(port),
+                          !["ControlCenter","rapportd"].contains(command) else { continue }
                     seenPorts.insert(port)
                     var projectName = command
                     let cwdTask = Process()
