@@ -664,6 +664,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSWind
         }
         _ = semaphore.wait(timeout: .now() + 2)
         var gitStatus: [String: [String: Any]] = [:]
+        var codeProjects: [String: Bool] = [:]
         if html.contains("/*GIT_STATUS*/") {
             var seenPaths = Set<String>()
             var gitPaths: [String] = []
@@ -677,6 +678,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSWind
                 DispatchQueue.concurrentPerform(iterations: gitPaths.count) { idx in
                     let rel = gitPaths[idx]
                     let full = home + String(rel.dropFirst())
+                    let isCode = FileManager.default.fileExists(atPath: full + "/.git") || FileManager.default.fileExists(atPath: full + "/package.json")
+                    gitLock.lock(); codeProjects[rel] = isCode; gitLock.unlock()
                     guard FileManager.default.fileExists(atPath: full + "/.git") else { return }
                     func git(_ args: [String]) -> String {
                         let t = Process(); t.executableURL = URL(fileURLWithPath: "/usr/bin/git")
@@ -709,6 +712,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSWind
            let regex = try? NSRegularExpression(pattern: "/\\*DAY_SUMMARY\\*/\\{.*?\\}(?=;)", options: [.dotMatchesLineSeparators]) {
             result = regex.stringByReplacingMatches(in: result, range: NSRange(result.startIndex..., in: result), withTemplate: NSRegularExpression.escapedTemplate(for: dayJSON))
         }
+        if let codeData = try? JSONSerialization.data(withJSONObject: codeProjects), let codeJSON = String(data: codeData, encoding: .utf8) { result = result.replacingOccurrences(of: "/*CODE_PROJECTS*/{}", with: codeJSON) }
         if let gitData = try? JSONSerialization.data(withJSONObject: gitStatus), let gitJSON = String(data: gitData, encoding: .utf8) { result = result.replacingOccurrences(of: "/*GIT_STATUS*/{}", with: gitJSON) }
         guard let jsonData = try? JSONSerialization.data(withJSONObject: counts),
               let json = String(data: jsonData, encoding: .utf8),
