@@ -301,6 +301,9 @@
   .spinning svg{animation:painel-spin .8s linear infinite}
   .git-badge{display:inline-flex;align-items:center;gap:5px;margin-top:8px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--muted);font-size:11px;font-weight:700}
   .git-badge.dirty{color:#f4a261;border-color:rgba(244,162,97,.45)}
+  .filter-chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+  .filter-chips button{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .filter-chips button.on{background:var(--accent);border-color:var(--accent);color:#1a0f04}
 </style>
 </head>
 <body>
@@ -363,6 +366,7 @@
       <div class="day-card"><small>Servidores</small><strong>Localhost</strong><span>Veja e pare pelo botão embaixo</span></div>
     </div>
 
+    <div class="filter-chips" id="filterChips"></div>
     <p class="result-note" id="resultNote"></p>
     <div id="sections"></div>
     <div id="profiles" style="display:none"></div>
@@ -464,7 +468,7 @@ SECTIONS.forEach(function(sec){ sec.items.sort(function(a,b){return a.name.local
     var full = expand(it.path);
     var c = COLORS[colorIdx++ % COLORS.length];
     var search = (it.name+" "+it.tag+" "+it.desc+" "+it.path+" "+sec.title).toLowerCase();
-    secHtml += '<article class="card" data-project="'+esc(it.name)+'" data-search="'+esc(search)+'">' +
+    secHtml += '<article class="card" data-project="'+esc(it.name)+'" data-section-title="'+esc(sec.title)+'" data-git-dirty="'+((GIT_STATUS[it.path]&&GIT_STATUS[it.path].dirty)?'1':'0')+'" data-search="'+esc(search)+'">' +
       '<div class="card-top">' +
         '<div class="initials" data-icon-key="'+esc(it.name)+'" data-icon-path="'+esc(it.path||'')+'" title="Clique pra trocar o ícone" style="background:'+c[0]+';color:'+c[1]+';cursor:pointer" aria-hidden="true">'+'<img src="'+(it.icon||fallbackIcon(it.name,c))+'" alt="">'+'<span class="icon-color" data-color-key="'+esc(it.name)+'" title="Cor de fundo do ícone"></span>'+'</div>' +
         '<div><h3>'+esc(it.name)+'</h3><div class="tag">'+esc(it.tag)+'</div></div>' +
@@ -499,6 +503,19 @@ var note = document.getElementById("resultNote");
 
 function norm(s){ return s.normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
 
+var activeFilter='all';
+(function(){
+  var chips=[['all','Todos'],['pinned','Fixados'],['git','Git alterado']];
+  SECTIONS.forEach(function(sec){chips.push(['sec:'+sec.title,sec.title]);});
+  var box=document.getElementById('filterChips');
+  box.innerHTML=chips.map(function(c){return '<button type="button" data-filter="'+esc(c[0])+'" class="'+(c[0]==='all'?'on':'')+'">'+esc(c[1])+'</button>';}).join('');
+  box.addEventListener('click',function(e){
+    var b=e.target.closest('[data-filter]'); if(!b)return;
+    activeFilter=b.getAttribute('data-filter');
+    box.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);});
+    applySearch();
+  });
+})();
 function applySearch(){
   var q = norm(input.value.trim().toLowerCase());
   box.classList.toggle("has-text", q.length > 0);
@@ -506,7 +523,9 @@ function applySearch(){
   document.querySelectorAll("[data-section]").forEach(function(sec){
     var secVisible = 0;
     sec.querySelectorAll(".card").forEach(function(card){
-      var hit = !q || norm(card.getAttribute("data-search")).indexOf(q) !== -1;
+      var pins=[]; try{pins=JSON.parse(localStorage.getItem('painel-pins')||'[]');}catch(e){}
+      var filterHit = activeFilter==='all' || (activeFilter==='pinned' && pins.indexOf(card.getAttribute('data-project'))!==-1) || (activeFilter==='git' && card.getAttribute('data-git-dirty')==='1') || (activeFilter.indexOf('sec:')===0 && card.getAttribute('data-section-title')===activeFilter.slice(4));
+      var hit = filterHit && (!q || norm(card.getAttribute("data-search")).indexOf(q) !== -1);
       card.style.display = hit ? "" : "none";
       if(hit){ secVisible++; visible++; }
     });
