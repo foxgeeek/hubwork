@@ -666,14 +666,18 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSWind
         var gitStatus: [String: [String: Any]] = [:]
         if html.contains("/*GIT_STATUS*/") {
             var seenPaths = Set<String>()
+            var gitPaths: [String] = []
             if let pathRegex = try? NSRegularExpression(pattern: "path:\"(~/[^\"]+)\"") {
                 for match in pathRegex.matches(in: html, range: NSRange(html.startIndex..., in: html)) {
                     guard let r = Range(match.range(at: 1), in: html) else { continue }
                     let rel = String(html[r])
-                    if seenPaths.contains(rel) { continue }
-                    seenPaths.insert(rel)
+                    if !seenPaths.contains(rel) { seenPaths.insert(rel); gitPaths.append(rel) }
+                }
+                let gitLock = NSLock()
+                DispatchQueue.concurrentPerform(iterations: gitPaths.count) { idx in
+                    let rel = gitPaths[idx]
                     let full = home + String(rel.dropFirst())
-                    guard FileManager.default.fileExists(atPath: full + "/.git") else { continue }
+                    guard FileManager.default.fileExists(atPath: full + "/.git") else { return }
                     func git(_ args: [String]) -> String {
                         let t = Process(); t.executableURL = URL(fileURLWithPath: "/usr/bin/git")
                         t.arguments = ["-C", full] + args
@@ -685,7 +689,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSWind
                     let branch = git(["branch", "--show-current"])
                     let dirtyText = git(["status", "--porcelain"])
                     let dirty = dirtyText.isEmpty ? 0 : dirtyText.split(separator: "\n").count
-                    gitStatus[rel] = ["branch": branch.isEmpty ? "HEAD" : branch, "dirty": dirty]
+                    gitLock.lock(); gitStatus[rel] = ["branch": branch.isEmpty ? "HEAD" : branch, "dirty": dirty]; gitLock.unlock()
                 }
             }
         }
